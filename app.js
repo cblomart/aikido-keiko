@@ -28,6 +28,9 @@ const TECHS = {
   kokyuHo: { name: "Kokyû-hô", kanji: "呼吸法", kana: "こきゅうほう" }
 };
 
+for (const key of Object.keys(ATTACKS)) ATTACKS[key].key = key;
+for (const key of Object.keys(TECHS)) TECHS[key].key = key;
+
 /* Dans l'ordre de l'examen. Les mouvements sont mélangés à l'intérieur de chaque position. */
 const SECTIONS = [
   {
@@ -88,6 +91,7 @@ const state = {
   index: 0,
   voice: store.get("voice", "0") === "1",
   auto: Number(store.get("auto", "0")) || 0,
+  pics: store.get("pics", "0") === "1",
   paused: false,
   deadline: 0,
   remaining: 0,
@@ -309,6 +313,64 @@ function renderDrawList() {
   });
 }
 
+function picsOf(move) {
+  return (PICS.attack[move.attack.key] || []).concat(PICS.tech[move.tech.key] || []);
+}
+
+function figure(role, image) {
+  const fig = el("figure");
+  const img = el("img");
+  img.src = image.src;
+  img.alt = image.alt;
+  img.width = image.w;
+  img.height = image.h;
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  const cap = el("figcaption");
+  cap.append(el("strong", "", role));
+  const credit = el("a", "", image.author + " · " + image.lic[0]);
+  credit.href = image.page;
+  credit.rel = "noopener";
+  credit.target = "_blank";
+  cap.append(credit);
+  fig.append(img, cap);
+  return fig;
+}
+
+function renderPics(move) {
+  const list = picsOf(move);
+  const button = $("pics-toggle");
+  const strip = $("pics-strip");
+  button.textContent = state.pics ? "Masquer les images" : (list.length ? "Voir les images (" + list.length + ")" : "Voir les images");
+  button.setAttribute("aria-expanded", state.pics ? "true" : "false");
+  strip.hidden = !state.pics;
+  strip.textContent = "";
+  if (!state.pics) return;
+  if (!list.length) {
+    strip.append(el("p", "none", "Pas encore d'image libre de droits pour ce mouvement."));
+    return;
+  }
+  for (const [role, id] of list) strip.append(figure(role, IMAGES[id]));
+  strip.scrollLeft = 0;
+}
+
+function renderCredits() {
+  const list = $("credits-list");
+  list.textContent = "";
+  for (const image of Object.values(IMAGES)) {
+    const li = el("li");
+    const link = el("a", "", image.alt);
+    link.href = image.page;
+    link.rel = "noopener";
+    const lic = el("a", "", image.lic[0]);
+    lic.href = image.lic[1];
+    lic.rel = "noopener license";
+    li.append(link, document.createTextNode(" — " + image.author + ", "), lic);
+    list.append(li);
+  }
+}
+
 function renderMove(announce) {
   const m = state.draw[state.index];
   const prev = state.draw[state.index - 1];
@@ -344,6 +406,8 @@ function renderMove(announce) {
   $("prev").disabled = state.index === 0;
   $("next").textContent = state.index === state.draw.length - 1 ? "Terminer" : "Suivant";
   $("repeat").hidden = !state.voice;
+
+  renderPics(m);
 
   if (announce) speak(m, !prev || prev.section !== m.section);
   startTimer();
@@ -406,6 +470,12 @@ $("draw-list").addEventListener("click", (event) => {
   renderMove(true);
 });
 
+$("pics-toggle").addEventListener("click", () => {
+  state.pics = !state.pics;
+  store.set("pics", state.pics ? "1" : "0");
+  renderPics(state.draw[state.index]);
+});
+
 $("opt-voice").addEventListener("change", (event) => {
   state.voice = event.target.checked;
   store.set("voice", state.voice ? "1" : "0");
@@ -433,6 +503,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderHome();
+renderCredits();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => { /* hors ligne indisponible */ });

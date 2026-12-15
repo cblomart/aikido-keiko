@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Ceinture verte — tirage d'aïkido</title>
@@ -68,6 +68,12 @@
       <div id="programme-list"></div>
       <p class="source">Source&nbsp;: <a href="https://www.shizendojo.be/aikido/passages-de-grade/" rel="noopener">fiche d'examen 3<sup>e</sup> kyû du Shizen Dojo</a>. Programme indicatif&nbsp;: c'est le professeur qui décide.</p>
     </details>
+
+    <details class="programme">
+      <summary>Crédits des images</summary>
+      <p class="source">Les images viennent de Wikimedia Commons et restent sous la licence indiquée. Tous les mouvements n'en ont pas encore.</p>
+      <ul class="credits" id="credits-list"></ul>
+    </details>
   </section>
 
   <!-- Tirage en cours -->
@@ -83,6 +89,11 @@
       <p class="gloss" id="gloss"></p>
       <span class="kanji" id="kanji" lang="ja" aria-hidden="true"></span>
     </article>
+
+    <div class="pics">
+      <button id="pics-toggle" class="ghost small" type="button" aria-expanded="false" aria-controls="pics-strip">Voir les images</button>
+      <div class="pics-strip" id="pics-strip" hidden></div>
+    </div>
 
     <div class="timer" id="timer" hidden>
       <div class="timer-bar"><span id="timer-fill"></span></div>
@@ -112,6 +123,7 @@
 
 </main>
 
+<script src="images.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

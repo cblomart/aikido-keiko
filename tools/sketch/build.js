@@ -1,0 +1,55 @@
+"use strict";
+
+/* Génère les dessins dans ../../img : node build.js */
+
+const fs = require("fs");
+const path = require("path");
+const { renderScene, warnings } = require("./rig.js");
+const { scenes } = require("./scenes.js");
+
+const out = path.join(__dirname, "..", "..", "img");
+fs.mkdirSync(out, { recursive: true });
+let total = 0;
+const index = {};
+for (const s of scenes) {
+  const { svg } = renderScene({ id: s.id, ...s.build() });
+  fs.writeFileSync(path.join(out, s.id + ".svg"), svg);
+  total += svg.length;
+  index[s.id] = s.title;
+}
+const lines = Object.entries(index).map(([id, title]) => `  ${JSON.stringify(id)}: ${JSON.stringify(title)}`).join(",\n");
+const js = `"use strict";
+
+/* Fichier généré par tools/sketch/build.js — ne pas modifier à la main.
+   Les dessins sont des schémas de principe faits pour l'appli (dossier img/).
+   Tori porte le hakama (hachuré) ; la flèche verte donne la direction du mouvement.
+   Un seul côté est montré : tout se travaille à gauche comme à droite. */
+
+/* identifiant du dessin -> ce qu'il montre */
+const DRAWINGS = {
+${lines}
+};
+
+/* Trois emplacements par mouvement : l'attaque, la prise, puis la finale.
+   La finale ne concerne que les techniques qui se terminent par une immobilisation. */
+const PICS = {
+  attack: {
+    suwari: { katate: "att-katate-suwari", shomen: "att-shomen-suwari" },
+    hanmi: { katate: "att-katate-hanmi", ryote: "att-ryote-hanmi" },
+    tachi: { katate: "att-katate", ryote: "att-ryote", morote: "att-morote", shomen: "att-shomen", yokomen: "att-yokomen", tsuki: "att-tsuki" },
+    zagi: { ryote: "att-ryote-zagi" }
+  },
+  prise: {
+    suwari: { ikkyo: "ikkyo-suwari", nikyo: "nikyo-suwari", sankyo: "sankyo-suwari", kote: "kote-suwari" },
+    hanmi: { shiho: "shiho-hanmi", kaiten: "kaiten-hanmi" },
+    tachi: { ikkyo: "ikkyo", nikyo: "nikyo", sankyo: "sankyo", kote: "kote", shiho: "shiho", tenchi: "tenchi", irimi: "irimi", kaiten: "kaiten", kokyuNage: "kokyunage", udeKime: "udekime" },
+    zagi: { kokyuHo: "kokyuho" }
+  },
+  finale: { ikkyo: "ikkyo-osae", nikyo: "nikyo-osae", sankyo: "sankyo-osae", kote: "kote-osae" },
+  /* Variantes qui partagent les dessins d'une technique. */
+  same: { irimiOU: "irimi", kaitenUS: "kaiten", kaitenSoto: "kaiten" }
+};
+`;
+fs.writeFileSync(path.join(__dirname, "..", "..", "images.js"), js);
+console.log(scenes.length + " dessins, " + Math.round(total / 1024) + " Ko au total");
+if (warnings.length) console.log([...new Set(warnings)].join("\n"));

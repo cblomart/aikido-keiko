@@ -363,54 +363,66 @@ function renderDrawList() {
 
 function slotsOf(move) {
   const tech = PICS.same[move.tech.key] || move.tech.key;
+  const sec = move.section.id;
+  const pic = (role, id) => ({ role, id, src: id ? "img/" + id + ".svg" : null, alt: id ? DRAWINGS[id] : "" });
   const slots = [
-    { role: "Attaque", image: IMAGES[PICS.attack[move.attack.key]] },
-    { role: "Prise", image: IMAGES[PICS.prise[tech]] }
+    pic("Attaque", (PICS.attack[sec] || {})[move.attack.key]),
+    pic("Prise", (PICS.prise[sec] || {})[tech])
   ];
-  if (PICS.osae.includes(tech)) slots.push({ role: "Finale", image: IMAGES[PICS.finale[tech]] });
-  else if (PICS.projection[tech]) slots.push({ role: "Projection", image: IMAGES[PICS.projection[tech]] });
+  if (PICS.finale[tech]) slots.push(pic("Finale", PICS.finale[tech]));
   return slots;
 }
 
-function figure(slot) {
+function figure(slot, index) {
   const fig = el("figure");
-  const cap = el("figcaption");
-  cap.append(el("strong", "", slot.role));
-  if (!slot.image) {
+  const cap = el("figcaption", "", slot.role);
+  if (!slot.src) {
     fig.className = "empty";
-    fig.append(el("div", "ph", "Pas encore d'image"), cap);
+    fig.append(el("div", "ph", "Pas encore de dessin"), cap);
     return fig;
   }
-  const image = slot.image;
   const button = el("button");
   button.type = "button";
-  button.setAttribute("aria-label", slot.role + " : agrandir l'image");
+  button.setAttribute("aria-label", slot.role + " : agrandir le dessin");
   const img = el("img");
-  img.src = image.src;
-  img.alt = image.alt;
-  img.width = image.w;
-  img.height = image.h;
+  img.src = slot.src;
+  img.alt = slot.alt;
+  img.width = 400;
+  img.height = 400;
   img.decoding = "async";
-  img.referrerPolicy = "no-referrer";
   button.append(img);
-  button.addEventListener("click", () => openViewer(slot));
-  cap.append(el("small", "", image.author + " · " + image.lic[0]));
+  button.addEventListener("click", () => openViewer(index));
   fig.append(button, cap);
   return fig;
 }
 
-function openViewer(slot) {
-  const image = slot.image;
+const viewerState = { slots: [], index: 0 };
+
+function showInViewer() {
+  const slot = viewerState.slots[viewerState.index];
   const img = $("viewer-img");
-  img.src = image.src;
-  img.alt = image.alt;
+  img.src = slot.src;
+  img.alt = slot.alt;
   $("viewer-role").textContent = slot.role;
-  $("viewer-alt").textContent = image.alt;
-  const credit = $("viewer-credit");
-  credit.textContent = image.author + " · " + image.lic[0] + " · Wikimedia Commons";
-  credit.href = image.page;
+  $("viewer-alt").textContent = slot.alt;
+  const many = viewerState.slots.length > 1;
+  $("viewer-prev").hidden = !many;
+  $("viewer-next").hidden = !many;
+}
+
+function openViewer(index) {
+  const all = slotsOf(state.draw[state.index]);
+  viewerState.slots = all.filter((s) => s.src);
+  viewerState.index = Math.max(0, viewerState.slots.findIndex((s) => s.id === all[index].id));
+  showInViewer();
   const viewer = $("viewer");
   if (typeof viewer.showModal === "function") viewer.showModal(); else viewer.setAttribute("open", "");
+}
+
+function stepViewer(step) {
+  const n = viewerState.slots.length;
+  viewerState.index = (viewerState.index + step + n) % n;
+  showInViewer();
 }
 
 function closeViewer() {
@@ -422,13 +434,14 @@ function renderPics(move) {
   const slots = slotsOf(move);
   const button = $("pics-toggle");
   const strip = $("pics-strip");
-  button.textContent = state.pics ? "Masquer les images" : "Afficher les images";
+  button.textContent = state.pics ? "Masquer les dessins" : "Afficher les dessins";
   button.setAttribute("aria-expanded", state.pics ? "true" : "false");
   strip.hidden = !state.pics;
+  $("pics-legend").hidden = !state.pics;
   strip.textContent = "";
   if (!state.pics) return;
   strip.dataset.count = String(slots.length);
-  for (const slot of slots) strip.append(figure(slot));
+  slots.forEach((slot, i) => strip.append(figure(slot, i)));
 }
 
 function tipGroup(title, lines) {
@@ -460,22 +473,6 @@ function renderCriteria() {
   const list = $("criteria-list");
   list.textContent = "";
   for (const [term, text] of POINTS.general) list.append(el("dt", "", term), el("dd", "", text));
-}
-
-function renderCredits() {
-  const list = $("credits-list");
-  list.textContent = "";
-  for (const image of Object.values(IMAGES)) {
-    const li = el("li");
-    const link = el("a", "", image.alt);
-    link.href = image.page;
-    link.rel = "noopener";
-    const lic = el("a", "", image.lic[0]);
-    lic.href = image.lic[1];
-    lic.rel = "noopener license";
-    li.append(link, document.createTextNode(" — " + image.author + ", "), lic);
-    list.append(li);
-  }
 }
 
 function renderMove(announce) {
@@ -585,7 +582,9 @@ $("tips-toggle").addEventListener("click", () => {
 });
 
 $("viewer").addEventListener("click", (event) => {
-  if (event.target.tagName !== "A") closeViewer();
+  if (event.target.id === "viewer-prev") stepViewer(-1);
+  else if (event.target.id === "viewer-next" || event.target.id === "viewer-img") stepViewer(1);
+  else closeViewer();
 });
 
 $("pics-toggle").addEventListener("click", () => {
@@ -631,7 +630,6 @@ document.addEventListener("keydown", (event) => {
 renderBelts();
 renderHome();
 renderCriteria();
-renderCredits();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => { /* hors ligne indisponible */ });

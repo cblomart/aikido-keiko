@@ -557,7 +557,7 @@ details summary {
 .criteria dt { margin-top: 0.7rem; font-family: var(--serif); font-size: 1.05rem; color: var(--green); }
 .criteria dd { margin: 0.1rem 0 0; font-size: 0.92rem; }
 
-.pics-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.pics-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
 .pics-strip[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
 
 .pics-strip figure { margin: 0; min-width: 0; }
@@ -565,16 +565,17 @@ details summary {
 .pics-strip button, .pics-strip .ph {
   display: block;
   width: 100%;
-  height: 7.5rem;
+  aspect-ratio: 1;
   padding: 0;
   border-radius: 0.4rem;
   overflow: hidden;
-  background: var(--paper-2);
+  background: #fff;
+  border: 1px solid var(--line);
 }
 
-.pics-strip[data-count="2"] button, .pics-strip[data-count="2"] .ph { height: 9.5rem; }
+.pics-strip[data-count="2"] button, .pics-strip[data-count="2"] .ph { aspect-ratio: 4 / 3; }
 
-.pics-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pics-strip img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .pics-strip .ph {
   display: flex;
@@ -588,26 +589,18 @@ details summary {
   text-align: center;
 }
 
-.pics-strip figcaption { margin-top: 0.3rem; min-width: 0; }
-
-.pics-strip figcaption strong {
-  display: block;
+.pics-strip figcaption {
+  margin-top: 0.3rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-size: 0.7rem;
+  font-weight: 600;
   color: var(--green);
 }
 
-.pics-strip .empty figcaption strong { color: var(--ink-2); }
+.pics-strip .empty figcaption { color: var(--ink-2); }
 
-.pics-strip figcaption small {
-  display: block;
-  color: var(--ink-2);
-  font-size: 0.66rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.pics-legend { margin: -0.2rem 0 0; font-size: 0.74rem; color: var(--ink-2); }
 
 .viewer {
   width: min(100vw - 1.5rem, 40rem);
@@ -621,15 +614,12 @@ details summary {
 }
 
 .viewer::backdrop { background: rgb(0 0 0 / 0.75); }
-.viewer img { display: block; max-width: 100%; max-height: 68dvh; width: auto; height: auto; margin: 0 auto; border-radius: 0.3rem; }
+.viewer img { display: block; width: 100%; max-height: 68dvh; height: auto; margin: 0 auto; border-radius: 0.3rem; background: #fff; cursor: pointer; object-fit: contain; }
 .viewer-cap { margin: 0.6rem 0 0; font-size: 0.92rem; }
 .viewer-cap strong { color: var(--green); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; margin-right: 0.3rem; }
-.viewer-credit { margin: 0.2rem 0 0.7rem; font-size: 0.78rem; }
-.viewer-credit a { color: var(--ink-2); }
+.viewer-nav { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
+.viewer-nav button { min-width: 3rem; }
 
-.credits { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; color: var(--ink-2); }
-.credits li { margin-bottom: 0.35rem; }
-.credits a { color: var(--green); }
 
 /* ---------- Choix de la ceinture ---------- */
 

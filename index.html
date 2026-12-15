@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Ceinture verte — tirage d'aïkido</title>
@@ -81,9 +81,8 @@
     </details>
 
     <details class="programme">
-      <summary>Crédits des images</summary>
-      <p class="source">Les images viennent de Wikimedia Commons et restent sous la licence indiquée. Tous les emplacements (attaque, prise, finale) n'en ont pas encore.</p>
-      <ul class="credits" id="credits-list"></ul>
+      <summary>À propos des dessins</summary>
+      <p class="source">Ce sont des schémas de principe dessinés pour l'appli, tous dans le même style : l'attaque, la prise, et la finale quand la technique se termine par une immobilisation. Tori porte le hakama hachuré et la flèche verte donne la direction du mouvement. Un seul côté est montré, alors que tout se travaille à gauche comme à droite. Ils ne remplacent pas la démonstration du professeur.</p>
     </details>
   </section>
 
@@ -103,9 +102,10 @@
 
     <div class="aids">
       <div class="pics-strip" id="pics-strip" hidden></div>
+      <p class="pics-legend" id="pics-legend" hidden>Tori porte le hakama hachuré. La flèche verte donne la direction du mouvement.</p>
       <div class="aids-buttons">
         <button id="tips-toggle" class="ghost small" type="button" aria-expanded="false" aria-controls="tips">Points d'attention</button>
-        <button id="pics-toggle" class="ghost small" type="button" aria-expanded="true" aria-controls="pics-strip">Masquer les images</button>
+        <button id="pics-toggle" class="ghost small" type="button" aria-expanded="true" aria-controls="pics-strip">Masquer les dessins</button>
       </div>
       <div class="tips" id="tips" hidden></div>
     </div>
@@ -138,11 +138,14 @@
 
 </main>
 
-<dialog id="viewer" class="viewer" aria-label="Image agrandie">
+<dialog id="viewer" class="viewer" aria-label="Dessin agrandi">
   <img id="viewer-img" alt="">
   <p class="viewer-cap"><strong id="viewer-role"></strong> <span id="viewer-alt"></span></p>
-  <p class="viewer-credit"><a id="viewer-credit" href="#" target="_blank" rel="noopener"></a></p>
-  <button type="button" class="ghost small">Fermer</button>
+  <div class="viewer-nav">
+    <button type="button" class="ghost small" id="viewer-prev" aria-label="Dessin précédent">←</button>
+    <button type="button" class="ghost small" id="viewer-close">Fermer</button>
+    <button type="button" class="ghost small" id="viewer-next" aria-label="Dessin suivant">→</button>
+  </div>
 </dialog>
 
 <script src="points.js"></script>

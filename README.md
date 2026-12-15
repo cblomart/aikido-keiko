@@ -12,7 +12,7 @@ On choisit la ceinture à réviser (pour l'instant seule la verte, 3e kyû, a so
 - `index.html`, `style.css`, `app.js` : l'appli. Aucun outil de build, aucune dépendance.
 - `app.js` contient les ceintures (`BELTS`) et le programme (`SECTIONS`, `ATTACKS`, `TECHS`) : c'est là qu'on corrige ou qu'on ajoute un mouvement.
 - `points.js` : les points d'attention (par technique, par attaque, par position) et les critères généraux. Ce sont des repères généraux de la ligne Aïkikaï : y corriger ce que le sensei demande autrement.
-- `images.js` : les images d'illustration, trois emplacements par mouvement : attaque, prise, finale (la finale seulement pour les immobilisations). Uniquement des fichiers sous licence libre de Wikimedia Commons, crédités dans l'appli. Pour une photo du dojo, la déposer dans `img/` et l'ajouter dans ce fichier.
+- `img/` et `images.js` : les dessins (attaque, prise, finale) et leur index. Ce sont des schémas de principe originaux, générés par `tools/sketch/` : un petit mannequin 3D décrit chaque position (`scenes.js`), puis `node tools/sketch/build.js` redessine tout au crayon. Pour corriger un dessin, modifier sa scène et relancer la commande ; `node tools/sketch/preview.js planche.png` produit une planche de contrôle.
 - `sw.js`, `manifest.webmanifest`, `icon*` : fonctionnement hors ligne et installation.
 - `CNAME` : nom de domaine de GitHub Pages (`aikido.surestacks.io`).
 

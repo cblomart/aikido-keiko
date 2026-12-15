@@ -22,7 +22,7 @@
 <header class="top">
   <div class="top-text">
     <p class="eyebrow">Shizen Dojo Nivelles</p>
-    <h1>Ceinture verte <span class="kyu">3<sup>e</sup> kyû</span></h1>
+    <h1><span id="belt-name">Ceinture verte</span> <span class="kyu" id="belt-kyu">3<sup>e</sup> kyû</span></h1>
   </div>
   <button id="quit" class="ghost" type="button" hidden>Arrêter</button>
 </header>
@@ -32,6 +32,11 @@
 
   <!-- Accueil -->
   <section id="home" class="screen">
+    <fieldset class="belts">
+      <legend>Ceinture à réviser</legend>
+      <div class="belt-choices" id="belt-choices"></div>
+    </fieldset>
+
     <p class="lead">Un tirage, comme à l'examen&nbsp;: les positions dans l'ordre, les mouvements mélangés.</p>
 
     <ol class="order" id="order-summary"></ol>
@@ -66,7 +71,7 @@
     <details class="programme">
       <summary>Le programme complet</summary>
       <div id="programme-list"></div>
-      <p class="source">Source&nbsp;: <a href="https://www.shizendojo.be/aikido/passages-de-grade/" rel="noopener">fiche d'examen 3<sup>e</sup> kyû du Shizen Dojo</a>. Programme indicatif&nbsp;: c'est le professeur qui décide.</p>
+      <p class="source">Source&nbsp;: <a href="https://www.shizendojo.be/aikido/passages-de-grade/" rel="noopener">fiches d'examen du Shizen Dojo</a>. Programme indicatif&nbsp;: c'est le professeur qui décide.</p>
     </details>
 
     <details class="programme">

@@ -70,6 +70,14 @@ const SECTIONS = [
   }
 ];
 
+/* Les ceintures. Une ceinture sans programme apparaît dans le choix, grisée.
+   Pour en ajouter une : lui donner ses sections, sur le modèle de SECTIONS. */
+const BELTS = [
+  { id: "orange", name: "Ceinture orange", short: "Orange", kyu: 4, color: "#d2761f", deep: "#a85a12", sections: null },
+  { id: "verte", name: "Ceinture verte", short: "Verte", kyu: 3, color: "#2c6a43", deep: "#1f4f31", sections: SECTIONS },
+  { id: "bleue", name: "Ceinture bleue", short: "Bleue", kyu: 2, color: "#2a5c9a", deep: "#1e4575", sections: null }
+];
+
 const $ = (id) => document.getElementById(id);
 
 const store = {
@@ -90,6 +98,7 @@ const state = {
   draw: [],
   index: 0,
   voice: store.get("voice", "0") === "1",
+  belt: store.get("belt", "verte"),
   auto: Number(store.get("auto", "0")) || 0,
   pics: store.get("pics", "0") === "1",
   tips: store.get("tips", "0") === "1",
@@ -119,13 +128,16 @@ function movesOf(section) {
   return moves;
 }
 
+function currentBelt() {
+  return BELTS.find((b) => b.id === state.belt && b.sections) || BELTS.find((b) => b.sections);
+}
+
 function newDraw() {
   let draw = [];
-  for (const section of SECTIONS) draw = draw.concat(shuffle(movesOf(section)));
+  for (const section of currentBelt().sections) draw = draw.concat(shuffle(movesOf(section)));
   return draw;
 }
 
-const TOTAL = SECTIONS.reduce((n, s) => n + movesOf(s).length, 0);
 
 /* ---------- Voix ---------- */
 
@@ -251,10 +263,45 @@ function el(tag, className, text) {
   return node;
 }
 
+function kyuLabel(node, belt) {
+  node.textContent = "";
+  node.append(String(belt.kyu), el("sup", "", "e"), " kyû");
+}
+
+function renderBelts() {
+  const belt = currentBelt();
+  state.belt = belt.id;
+  $("belt-name").textContent = belt.name;
+  kyuLabel($("belt-kyu"), belt);
+  document.title = belt.name + " — tirage d'aïkido";
+  document.documentElement.style.setProperty("--belt", belt.color);
+  document.documentElement.style.setProperty("--belt-deep", belt.deep);
+
+  const box = $("belt-choices");
+  box.textContent = "";
+  for (const b of BELTS) {
+    const label = el("label", "belt-chip" + (b.sections ? "" : " soon"));
+    const input = el("input");
+    input.type = "radio";
+    input.name = "belt";
+    input.value = b.id;
+    input.checked = b.id === belt.id;
+    input.disabled = !b.sections;
+    const dot = el("span", "dot");
+    dot.style.background = b.color;
+    const text = el("span", "text");
+    const kyu = el("small");
+    if (b.sections) kyuLabel(kyu, b); else kyu.textContent = "à venir";
+    text.append(el("strong", "", b.short), kyu);
+    label.append(input, dot, text);
+    box.append(label);
+  }
+}
+
 function renderHome() {
   const list = $("order-summary");
   list.textContent = "";
-  SECTIONS.forEach((s, i) => {
+  currentBelt().sections.forEach((s, i) => {
     const n = movesOf(s).length;
     const li = el("li");
     li.append(el("span", "n", String(i + 1)));
@@ -266,7 +313,7 @@ function renderHome() {
 
   const prog = $("programme-list");
   prog.textContent = "";
-  for (const s of SECTIONS) {
+  for (const s of currentBelt().sections) {
     const h = el("h3", "", s.name);
     const k = el("span", "", s.kanji);
     k.lang = "ja";
@@ -288,7 +335,7 @@ function renderHome() {
 function renderSteps() {
   const steps = $("steps");
   steps.textContent = "";
-  for (const s of SECTIONS) {
+  for (const s of currentBelt().sections) {
     const li = el("li");
     li.dataset.section = s.id;
     li.style.flex = s.id === "tachi" ? "1.7 1 0" : "1 1 0";
@@ -515,6 +562,14 @@ $("pics-toggle").addEventListener("click", () => {
   renderPics(state.draw[state.index]);
 });
 
+$("belt-choices").addEventListener("change", (event) => {
+  if (event.target.name !== "belt") return;
+  state.belt = event.target.value;
+  store.set("belt", state.belt);
+  renderBelts();
+  renderHome();
+});
+
 $("opt-voice").addEventListener("change", (event) => {
   state.voice = event.target.checked;
   store.set("voice", state.voice ? "1" : "0");
@@ -541,6 +596,7 @@ document.addEventListener("keydown", (event) => {
   else if (event.key === "p" || event.key === "P") togglePause();
 });
 
+renderBelts();
 renderHome();
 renderCriteria();
 renderCredits();

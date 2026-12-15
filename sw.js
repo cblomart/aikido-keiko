@@ -3,7 +3,7 @@
 /* Réseau d'abord, cache en secours : l'appli se met à jour dès qu'il y a du réseau
    et continue de fonctionner au dojo sans connexion. */
 
-const CACHE = "aikido-3kyu-v3";
+const CACHE = "aikido-3kyu-v4";
 const IMG_CACHE = "aikido-images-v1";
 const FILES = ["./", "index.html", "style.css", "app.js", "points.js", "images.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 

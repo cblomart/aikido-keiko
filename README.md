@@ -1,7 +1,7 @@
-# Aïkido keiko — ceinture verte (3e kyû)
+# Aïkido keiko
 
-Petite appli web pour réviser le programme 3e kyû du [Shizen Dojo Nivelles](https://www.shizendojo.be/aikido/passages-de-grade/).
-Elle tire les mouvements au hasard en gardant l'ordre de l'examen : suwari waza, hanmi handachi waza, tachi waza, puis kokyû-hô.
+Petite appli web pour réviser les passages de grade du [Shizen Dojo Nivelles](https://www.shizendojo.be/aikido/passages-de-grade/).
+On choisit la ceinture à réviser (pour l'instant seule la verte, 3e kyû, a son programme ; orange et bleue sont prévues), puis l'appli tire les mouvements au hasard en gardant l'ordre de l'examen : suwari waza, hanmi handachi waza, tachi waza, puis kokyû-hô.
 
 - Annonce vocale du mouvement (en japonais si l'appareil a une voix japonaise).
 - Passage automatique au mouvement suivant, pour garder les mains libres.
@@ -10,7 +10,7 @@ Elle tire les mouvements au hasard en gardant l'ordre de l'examen : suwari waza,
 ## Fichiers
 
 - `index.html`, `style.css`, `app.js` : l'appli. Aucun outil de build, aucune dépendance.
-- `app.js` contient le programme (`SECTIONS`, `ATTACKS`, `TECHS`) : c'est là qu'on corrige ou qu'on ajoute un mouvement.
+- `app.js` contient les ceintures (`BELTS`) et le programme (`SECTIONS`, `ATTACKS`, `TECHS`) : c'est là qu'on corrige ou qu'on ajoute un mouvement.
 - `points.js` : les points d'attention (par technique, par attaque, par position) et les critères généraux. Ce sont des repères généraux de la ligne Aïkikaï : y corriger ce que le sensei demande autrement.
 - `images.js` : les images d'illustration (attaque, mouvement, fin). Uniquement des fichiers sous licence libre de Wikimedia Commons, crédités dans l'appli. Pour une photo du dojo, la déposer dans `img/` et l'ajouter dans ce fichier.
 - `sw.js`, `manifest.webmanifest`, `icon*` : fonctionnement hors ligne et installation.

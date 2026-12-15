@@ -86,7 +86,7 @@ h1 sup { font-size: 0.6em; }
 .belt {
   position: relative;
   height: 0.6rem;
-  background: var(--green);
+  background: var(--belt, var(--green));
   background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgb(0 0 0 / 0.07) 5px 6px);
 }
 
@@ -97,7 +97,7 @@ h1 sup { font-size: 0.6em; }
   width: 1.5rem;
   height: 1rem;
   border-radius: 2px;
-  background: var(--green-deep);
+  background: var(--belt-deep, var(--green-deep));
 }
 
 /* ---------- Mise en page ---------- */
@@ -603,3 +603,41 @@ details summary {
 .credits { margin: 0.6rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; color: var(--ink-2); }
 .credits li { margin-bottom: 0.35rem; }
 .credits a { color: var(--green); }
+
+/* ---------- Choix de la ceinture ---------- */
+
+.belts { margin: 0; padding: 0; border: 0; }
+
+.belts legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.belt-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+
+.belt-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.belt-chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.belt-chip .dot { flex: none; width: 0.5rem; height: 1.9rem; border-radius: 2px; }
+.belt-chip .text { min-width: 0; }
+.belt-chip strong { display: block; font-weight: 600; line-height: 1.2; }
+.belt-chip small { display: block; color: var(--ink-2); font-size: 0.8rem; }
+.belt-chip:has(input:checked) { border-color: var(--ink); background: var(--paper-2); }
+.belt-chip:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
+.belt-chip.soon { cursor: default; opacity: 0.5; }
+.belt-chip.soon input { cursor: default; }
+.belt-chip sup { line-height: 0; font-size: 0.7em; }

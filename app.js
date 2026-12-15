@@ -92,6 +92,7 @@ const state = {
   voice: store.get("voice", "0") === "1",
   auto: Number(store.get("auto", "0")) || 0,
   pics: store.get("pics", "0") === "1",
+  tips: store.get("tips", "0") === "1",
   paused: false,
   deadline: 0,
   remaining: 0,
@@ -355,6 +356,37 @@ function renderPics(move) {
   strip.scrollLeft = 0;
 }
 
+function tipGroup(title, lines) {
+  const box = el("div", "tip-group");
+  box.append(el("h3", "", title));
+  const ul = el("ul");
+  for (const line of lines) ul.append(el("li", "", line));
+  box.append(ul);
+  return box;
+}
+
+function renderTips(move) {
+  const button = $("tips-toggle");
+  const panel = $("tips");
+  button.textContent = state.tips ? "Masquer les points d'attention" : "Points d'attention";
+  button.setAttribute("aria-expanded", state.tips ? "true" : "false");
+  panel.hidden = !state.tips;
+  panel.textContent = "";
+  if (!state.tips) return;
+  const tech = (POINTS.tech[move.tech.key] || []).concat(POINTS.extra[move.tech.key] || []);
+  panel.append(
+    tipGroup(move.tech.name, tech),
+    tipGroup(move.attack.name, POINTS.attack[move.attack.key] || []),
+    tipGroup(move.section.name, POINTS.section[move.section.id] || [])
+  );
+}
+
+function renderCriteria() {
+  const list = $("criteria-list");
+  list.textContent = "";
+  for (const [term, text] of POINTS.general) list.append(el("dt", "", term), el("dd", "", text));
+}
+
 function renderCredits() {
   const list = $("credits-list");
   list.textContent = "";
@@ -407,6 +439,7 @@ function renderMove(announce) {
   $("next").textContent = state.index === state.draw.length - 1 ? "Terminer" : "Suivant";
   $("repeat").hidden = !state.voice;
 
+  renderTips(m);
   renderPics(m);
 
   if (announce) speak(m, !prev || prev.section !== m.section);
@@ -470,6 +503,12 @@ $("draw-list").addEventListener("click", (event) => {
   renderMove(true);
 });
 
+$("tips-toggle").addEventListener("click", () => {
+  state.tips = !state.tips;
+  store.set("tips", state.tips ? "1" : "0");
+  renderTips(state.draw[state.index]);
+});
+
 $("pics-toggle").addEventListener("click", () => {
   state.pics = !state.pics;
   store.set("pics", state.pics ? "1" : "0");
@@ -503,6 +542,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderHome();
+renderCriteria();
 renderCredits();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {

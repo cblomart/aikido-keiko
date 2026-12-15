@@ -346,7 +346,7 @@ details summary {
 .card {
   position: relative;
   flex: 1;
-  min-height: 17rem;
+  min-height: 19.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -417,9 +417,9 @@ details summary {
   bottom: 0;
   writing-mode: vertical-rl;
   font-family: var(--jp);
-  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  font-size: 1.6rem;
   line-height: 1.1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink);
   opacity: 0.16;
   user-select: none;
@@ -532,7 +532,25 @@ details summary {
 
 /* ---------- Images ---------- */
 
-.pics { display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; }
+.aids { display: flex; flex-direction: column; gap: 0.7rem; }
+.aids-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.tips { display: flex; flex-direction: column; gap: 0.9rem; padding: 0.2rem 0 0.3rem; }
+.tip-group h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.tip-group ul { margin: 0; padding-left: 1.1rem; }
+.tip-group li { margin-bottom: 0.3rem; font-size: 0.98rem; line-height: 1.4; }
+.tip-group li::marker { color: var(--green); }
+
+.criteria { margin: 0.4rem 0 0; }
+.criteria dt { margin-top: 0.7rem; font-family: var(--serif); font-size: 1.05rem; color: var(--green); }
+.criteria dd { margin: 0.1rem 0 0; font-size: 0.92rem; }
 
 .pics-strip {
   align-self: stretch;

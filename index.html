@@ -70,6 +70,12 @@
     </details>
 
     <details class="programme">
+      <summary>Ce que le jury regarde</summary>
+      <dl class="criteria" id="criteria-list"></dl>
+      <p class="source">Repères généraux de la ligne Aïkikaï, rédigés d'après les <a href="https://aikido.com.fr/wp-content/uploads/2026/01/2025_12_31_CSDGE_AIKIDO_Livre2_reglementations_techniques.pdf" rel="noopener">critères d'évaluation des grades (CSDGE, France)</a>, les <a href="https://www.aikido.be/wp-content/uploads/2022/02/CT-Renseignements-utiles-relatifs-aux-examens-federaux.pdf" rel="noopener">attentes de la commission technique de l'AFA</a> et le <a href="https://aikikai.or.jp/eng/hombudojo/grading/" rel="noopener">programme d'examen du Hombu Dojo</a>. L'Aïkikaï ne publie pas de critères technique par technique : pour le détail des formes, la référence reste ton sensei.</p>
+    </details>
+
+    <details class="programme">
       <summary>Crédits des images</summary>
       <p class="source">Les images viennent de Wikimedia Commons et restent sous la licence indiquée. Tous les mouvements n'en ont pas encore.</p>
       <ul class="credits" id="credits-list"></ul>
@@ -90,8 +96,12 @@
       <span class="kanji" id="kanji" lang="ja" aria-hidden="true"></span>
     </article>
 
-    <div class="pics">
-      <button id="pics-toggle" class="ghost small" type="button" aria-expanded="false" aria-controls="pics-strip">Voir les images</button>
+    <div class="aids">
+      <div class="aids-buttons">
+        <button id="tips-toggle" class="ghost small" type="button" aria-expanded="false" aria-controls="tips">Points d'attention</button>
+        <button id="pics-toggle" class="ghost small" type="button" aria-expanded="false" aria-controls="pics-strip">Voir les images</button>
+      </div>
+      <div class="tips" id="tips" hidden></div>
       <div class="pics-strip" id="pics-strip" hidden></div>
     </div>
 
@@ -123,6 +133,7 @@
 
 </main>
 
+<script src="points.js"></script>
 <script src="images.js"></script>
 <script src="app.js"></script>
 </body>

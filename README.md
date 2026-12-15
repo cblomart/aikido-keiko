@@ -11,6 +11,7 @@ Elle tire les mouvements au hasard en gardant l'ordre de l'examen : suwari waza,
 
 - `index.html`, `style.css`, `app.js` : l'appli. Aucun outil de build, aucune dépendance.
 - `app.js` contient le programme (`SECTIONS`, `ATTACKS`, `TECHS`) : c'est là qu'on corrige ou qu'on ajoute un mouvement.
+- `points.js` : les points d'attention (par technique, par attaque, par position) et les critères généraux. Ce sont des repères généraux de la ligne Aïkikaï : y corriger ce que le sensei demande autrement.
 - `images.js` : les images d'illustration (attaque, mouvement, fin). Uniquement des fichiers sous licence libre de Wikimedia Commons, crédités dans l'appli. Pour une photo du dojo, la déposer dans `img/` et l'ajouter dans ce fichier.
 - `sw.js`, `manifest.webmanifest`, `icon*` : fonctionnement hors ligne et installation.
 - `CNAME` : nom de domaine de GitHub Pages (`aikido.surestacks.io`).

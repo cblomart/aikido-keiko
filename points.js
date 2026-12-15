@@ -1,0 +1,157 @@
+"use strict";
+
+/* Points d'attention.
+   Ce sont des repères généraux de la ligne Aïkikaï, rédigés à partir des critères d'évaluation
+   publiés (voir « Ce que le jury regarde » dans l'appli). L'Aïkikaï ne publie pas de critères
+   technique par technique : les détails de forme varient d'un professeur à l'autre.
+   La référence reste le sensei — corriger ici ce qu'il demande autrement. */
+
+const POINTS = {
+
+  /* Ce que le jury regarde, quel que soit le mouvement. */
+  general: [
+    ["Shisei", "dos droit, tête haute, épaules relâchées, centre bas. Jamais penché ni cassé à la taille, même en fin de technique."],
+    ["Ma-ai", "la bonne distance avant l'attaque, pendant la technique et après la chute."],
+    ["Se placer d'abord", "c'est ton déplacement (irimi, tenkan, tai sabaki) qui déséquilibre uke, pas tes bras. Déséquilibrer sans avoir bougé soi-même est une faute de construction."],
+    ["Construction", "placement, déséquilibre, puis projection ou immobilisation, sans temps mort entre les trois."],
+    ["Unité du corps", "les mains travaillent devant ton centre, hanches et bras partent ensemble, sans raideur."],
+    ["Pas d'ouverture", "à chaque instant tu pourrais placer un atemi, et uke ne le peut pas."],
+    ["Omote et ura", "deux formes nettement différentes, à gauche comme à droite, jusqu'à ce que le jury dise stop."],
+    ["Zanshin et metsuke", "regard large, présence avant, pendant et après. Tu restes vigilant une fois uke au sol."],
+    ["Contrôle", "une technique nette mais non traumatisante : la clé se pose progressivement."],
+    ["Comme uke", "une attaque juste en distance, en direction et en intensité, et une présence constante jusqu'à la fin."]
+  ],
+
+  section: {
+    suwari: [
+      "Sur les orteils (kiza) dès que ça bouge, hanches basses et mobiles.",
+      "Se déplacer vraiment en shikko : c'est le genou et la hanche qui entrent, pas seulement les bras.",
+      "Dos vertical : ne pas se lever ni se coucher sur uke pour finir."
+    ],
+    hanmi: [
+      "Garder son axe sous uke debout : ne pas se laisser tirer vers le haut ni écraser.",
+      "Se servir de la différence de hauteur : amener uke vers le bas, dans son déséquilibre avant.",
+      "Déplacements amples en shikko, bras devant le centre, comme une coupe de sabre."
+    ],
+    tachi: [
+      "Hanmi net au départ, genoux souples, pieds mobiles.",
+      "Finir debout et stable, face à uke, prêt pour l'attaque suivante."
+    ],
+    zagi: [
+      "Seiza au départ, sur les orteils au moment de bouger."
+    ]
+  },
+
+  attack: {
+    katate: [
+      "Main ouverte et vivante, coude bas : ne pas tirer ni raidir le bras saisi.",
+      "Sortir de la ligne en gardant la main saisie devant ton centre.",
+      "Uke garde une saisie franche pendant toute la technique."
+    ],
+    ryote: [
+      "Ne pas lutter contre les deux mains : une main guide, l'autre accompagne.",
+      "Prendre le déséquilibre dès le contact, mains devant le centre.",
+      "Coudes bas, épaules relâchées."
+    ],
+    morote: [
+      "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
+      "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",
+      "La main saisie reste devant toi, doigts ouverts."
+    ],
+    shomen: [
+      "Entrer sur la frappe, ne pas l'attendre ni reculer.",
+      "Sortir de la ligne de coupe et prendre le contact tôt, avant que la frappe ne retombe.",
+      "Uke frappe vraiment, du centre, vers le haut de la tête."
+    ],
+    yokomen: [
+      "Ne pas bloquer en opposition : entrer à l'intérieur de la frappe ou l'accompagner en s'ouvrant.",
+      "Garder la deuxième main en protection, atemi possible à l'entrée.",
+      "Uke frappe en diagonale vers la tempe en avançant."
+    ],
+    tsuki: [
+      "Quitter la ligne : ne jamais rester devant le poing.",
+      "Se placer à l'extérieur et prendre le poignet par l'accompagnement, pas en l'attrapant au vol.",
+      "Uke donne un coup engagé, en avançant, à hauteur du ventre."
+    ]
+  },
+
+  tech: {
+    ikkyo: [
+      "Contrôle du coude et du poignet, bras devant ton centre.",
+      "Pousser le coude vers la tête d'uke pour casser sa posture, sans tirer le bras vers le bas.",
+      "Omote : entrer droit dans son centre. Ura : tenkan dans son dos, il tourne autour de toi.",
+      "Au sol : uke à plat ventre, son bras un peu plus haut que l'épaule, tes genoux encadrent le bras, dos droit."
+    ],
+    nikyo: [
+      "Même entrée qu'ikkyô : le déséquilibre vient avant la clé.",
+      "Ura : la main d'uke plaquée dans le creux de ton épaule, son coude tenu, et c'est le centre qui descend, pas les bras qui tordent.",
+      "Poser la clé progressivement.",
+      "Au sol : son bras vertical contre ta poitrine, pris au creux du coude, rotation du buste vers sa tête."
+    ],
+    sankyo: [
+      "Passer d'ikkyô à la prise sankyô sans lâcher le contrôle du coude ni rendre son équilibre à uke.",
+      "Torsion en spirale : le coude d'uke monte, sa main reste devant ton centre.",
+      "Couper vers l'avant et vers le bas pour l'amener au sol, sans le laisser se retourner vers toi.",
+      "Au sol : bras vertical, main retournée tenue contre toi, rotation vers sa tête."
+    ],
+    kote: [
+      "Sortir de la ligne et prolonger le mouvement d'uke : le déséquilibre avant le retournement.",
+      "Poignet d'uke bas et près de ton centre, retourné vers l'extérieur en changeant de direction.",
+      "C'est le déplacement qui projette, pas la torsion en force.",
+      "Au sol : contourner sa tête pour le retourner sur le ventre, coude contrôlé, immobilisation bras vertical."
+    ],
+    shiho: [
+      "Tenir le bras d'uke comme un sabre, en extension devant toi.",
+      "Lever les mains devant le front et pivoter sous le bras avec les hanches, près d'uke, sans se baisser ni monter les épaules.",
+      "Après le pivot : sa main ramenée à son épaule, coude plié, et couper droit vers le bas derrière son épaule, jamais vers l'extérieur.",
+      "Garder le contrôle jusqu'au sol, rester droit."
+    ],
+    tenchi: [
+      "Une main vers la terre, une vers le ciel, en même temps.",
+      "Main basse : couper derrière uke, dans son angle mort. Main haute : monter en spirale, coude bas, par-dessus son épaule.",
+      "Entrer profondément sur le côté, pas en face de lui.",
+      "C'est l'avancée du corps qui projette : ne pas pousser avec les bras ni se pencher."
+    ],
+    irimi: [
+      "Entrer franchement dans le dos d'uke, hanche contre hanche.",
+      "Main à la nuque, sa tête amenée contre ton épaule : c'est là qu'il perd son axe.",
+      "Le bras monte en arc devant lui puis coupe vers le bas en avançant le pied : pas un coup de bras en travers du cou.",
+      "Rester vertical, ne pas tirer uke en arrière avec la force."
+    ],
+    kaiten: [
+      "Atemi à l'entrée, puis couper le bras d'uke vers le bas et l'arrière : sa tête descend.",
+      "Une main garde sa tête basse à la nuque, l'autre remonte son bras le long de son dos.",
+      "Projeter vers l'avant en avançant, dans l'axe de son épaule.",
+      "Ne pas lâcher la tête trop tôt, rester droit."
+    ],
+    kokyuNage: [
+      "Pas de clé : tout repose sur le placement et le moment.",
+      "Absorber en tenkan, uke déséquilibré vers l'avant, puis entrer à côté de lui, hanche proche.",
+      "Le bras relâché monte devant lui puis coupe vers l'arrière et le bas, sur l'expiration.",
+      "Ne pas pousser de l'épaule ni se pencher en arrière."
+    ],
+    udeKime: [
+      "Bras d'uke en extension, paume vers le haut, son poignet tenu bas.",
+      "Ton bras passe sous le sien, juste au-dessus du coude.",
+      "Entrer avec tout le corps vers l'avant, hanche engagée : la projection part du centre.",
+      "Ne pas forcer le coude vers le haut : uke doit pouvoir chuter en avant."
+    ],
+    kokyuHo: [
+      "Bras relâchés, coudes bas, doigts ouverts.",
+      "Monter les mains depuis le centre, en spirale, comme pour lever un sabre.",
+      "Avancer les hanches pour déséquilibrer uke sur le côté arrière, sans pousser des épaules.",
+      "Le suivre au sol, genoux près de lui, et garder le contrôle un instant."
+    ]
+  },
+
+  /* Précisions propres à une variante. */
+  extra: {
+    irimiOU: ["Montrer les deux formes : omote, entrée directe ; ura, avec le tenkan qui fait tourner uke."],
+    kaitenUS: ["Montrer les deux formes : uchi, en passant sous le bras d'uke ; soto, en restant à l'extérieur."],
+    kaitenSoto: ["Soto : rester à l'extérieur du bras d'uke, sans passer dessous."]
+  }
+};
+
+POINTS.tech.irimiOU = POINTS.tech.irimi;
+POINTS.tech.kaitenUS = POINTS.tech.kaiten;
+POINTS.tech.kaitenSoto = POINTS.tech.kaiten;

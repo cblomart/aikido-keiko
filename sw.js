@@ -3,9 +3,9 @@
 /* Réseau d'abord, cache en secours : l'appli se met à jour dès qu'il y a du réseau
    et continue de fonctionner au dojo sans connexion. */
 
-const CACHE = "aikido-3kyu-v2";
+const CACHE = "aikido-3kyu-v3";
 const IMG_CACHE = "aikido-images-v1";
-const FILES = ["./", "index.html", "style.css", "app.js", "images.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
+const FILES = ["./", "index.html", "style.css", "app.js", "points.js", "images.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));

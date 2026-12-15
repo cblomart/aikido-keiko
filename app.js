@@ -100,7 +100,7 @@ const state = {
   voice: store.get("voice", "0") === "1",
   belt: store.get("belt", "verte"),
   auto: Number(store.get("auto", "0")) || 0,
-  pics: store.get("pics", "0") === "1",
+  pics: store.get("pics2", "1") === "1",
   tips: store.get("tips", "0") === "1",
   paused: false,
   deadline: 0,
@@ -361,46 +361,74 @@ function renderDrawList() {
   });
 }
 
-function picsOf(move) {
-  return (PICS.attack[move.attack.key] || []).concat(PICS.tech[move.tech.key] || []);
+function slotsOf(move) {
+  const tech = PICS.same[move.tech.key] || move.tech.key;
+  const slots = [
+    { role: "Attaque", image: IMAGES[PICS.attack[move.attack.key]] },
+    { role: "Prise", image: IMAGES[PICS.prise[tech]] }
+  ];
+  if (PICS.osae.includes(tech)) slots.push({ role: "Finale", image: IMAGES[PICS.finale[tech]] });
+  else if (PICS.projection[tech]) slots.push({ role: "Projection", image: IMAGES[PICS.projection[tech]] });
+  return slots;
 }
 
-function figure(role, image) {
+function figure(slot) {
   const fig = el("figure");
+  const cap = el("figcaption");
+  cap.append(el("strong", "", slot.role));
+  if (!slot.image) {
+    fig.className = "empty";
+    fig.append(el("div", "ph", "Pas encore d'image"), cap);
+    return fig;
+  }
+  const image = slot.image;
+  const button = el("button");
+  button.type = "button";
+  button.setAttribute("aria-label", slot.role + " : agrandir l'image");
   const img = el("img");
   img.src = image.src;
   img.alt = image.alt;
   img.width = image.w;
   img.height = image.h;
-  img.loading = "lazy";
   img.decoding = "async";
   img.referrerPolicy = "no-referrer";
-  const cap = el("figcaption");
-  cap.append(el("strong", "", role));
-  const credit = el("a", "", image.author + " · " + image.lic[0]);
-  credit.href = image.page;
-  credit.rel = "noopener";
-  credit.target = "_blank";
-  cap.append(credit);
-  fig.append(img, cap);
+  button.append(img);
+  button.addEventListener("click", () => openViewer(slot));
+  cap.append(el("small", "", image.author + " · " + image.lic[0]));
+  fig.append(button, cap);
   return fig;
 }
 
+function openViewer(slot) {
+  const image = slot.image;
+  const img = $("viewer-img");
+  img.src = image.src;
+  img.alt = image.alt;
+  $("viewer-role").textContent = slot.role;
+  $("viewer-alt").textContent = image.alt;
+  const credit = $("viewer-credit");
+  credit.textContent = image.author + " · " + image.lic[0] + " · Wikimedia Commons";
+  credit.href = image.page;
+  const viewer = $("viewer");
+  if (typeof viewer.showModal === "function") viewer.showModal(); else viewer.setAttribute("open", "");
+}
+
+function closeViewer() {
+  const viewer = $("viewer");
+  if (typeof viewer.close === "function") viewer.close(); else viewer.removeAttribute("open");
+}
+
 function renderPics(move) {
-  const list = picsOf(move);
+  const slots = slotsOf(move);
   const button = $("pics-toggle");
   const strip = $("pics-strip");
-  button.textContent = state.pics ? "Masquer les images" : (list.length ? "Voir les images (" + list.length + ")" : "Voir les images");
+  button.textContent = state.pics ? "Masquer les images" : "Afficher les images";
   button.setAttribute("aria-expanded", state.pics ? "true" : "false");
   strip.hidden = !state.pics;
   strip.textContent = "";
   if (!state.pics) return;
-  if (!list.length) {
-    strip.append(el("p", "none", "Pas encore d'image libre de droits pour ce mouvement."));
-    return;
-  }
-  for (const [role, id] of list) strip.append(figure(role, IMAGES[id]));
-  strip.scrollLeft = 0;
+  strip.dataset.count = String(slots.length);
+  for (const slot of slots) strip.append(figure(slot));
 }
 
 function tipGroup(title, lines) {
@@ -556,9 +584,13 @@ $("tips-toggle").addEventListener("click", () => {
   renderTips(state.draw[state.index]);
 });
 
+$("viewer").addEventListener("click", (event) => {
+  if (event.target.tagName !== "A") closeViewer();
+});
+
 $("pics-toggle").addEventListener("click", () => {
   state.pics = !state.pics;
-  store.set("pics", state.pics ? "1" : "0");
+  store.set("pics2", state.pics ? "1" : "0");
   renderPics(state.draw[state.index]);
 });
 

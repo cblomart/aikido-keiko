@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Ceinture verte — tirage d'aïkido</title>
+<meta name="description" content="Tirage au sort des mouvements du programme 3e kyû du Shizen Dojo Nivelles, dans l'ordre de l'examen.">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131411" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3e kyû">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-text">
+    <p class="eyebrow">Shizen Dojo Nivelles</p>
+    <h1>Ceinture verte <span class="kyu">3<sup>e</sup> kyû</span></h1>
+  </div>
+  <button id="quit" class="ghost" type="button" hidden>Arrêter</button>
+</header>
+<div class="belt" aria-hidden="true"><span class="knot"></span></div>
+
+<main>
+
+  <!-- Accueil -->
+  <section id="home" class="screen">
+    <p class="lead">Un tirage, comme à l'examen&nbsp;: les positions dans l'ordre, les mouvements mélangés.</p>
+
+    <ol class="order" id="order-summary"></ol>
+
+    <button id="start" class="primary" type="button">Nouveau tirage</button>
+
+    <fieldset class="options">
+      <legend>Réglages</legend>
+      <label class="row">
+        <span>
+          <strong>Annonce vocale</strong>
+          <small id="voice-hint">Le mouvement est dit à voix haute.</small>
+        </span>
+        <input type="checkbox" id="opt-voice" class="switch">
+      </label>
+      <label class="row">
+        <span>
+          <strong>Passage au suivant</strong>
+          <small>Automatique, pour garder les mains libres.</small>
+        </span>
+        <select id="opt-auto">
+          <option value="0">À la main</option>
+          <option value="30">30 s</option>
+          <option value="45">45 s</option>
+          <option value="60">1 min</option>
+          <option value="90">1 min 30</option>
+          <option value="120">2 min</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <details class="programme">
+      <summary>Le programme complet</summary>
+      <div id="programme-list"></div>
+      <p class="source">Source&nbsp;: <a href="https://www.shizendojo.be/aikido/passages-de-grade/" rel="noopener">fiche d'examen 3<sup>e</sup> kyû du Shizen Dojo</a>. Programme indicatif&nbsp;: c'est le professeur qui décide.</p>
+    </details>
+  </section>
+
+  <!-- Tirage en cours -->
+  <section id="run" class="screen" hidden>
+    <ol class="steps" id="steps" aria-label="Avancement par position"></ol>
+
+    <article class="card" id="card" aria-live="polite">
+      <p class="count"><span id="pos">1</span><span class="of"> / <span id="total">29</span></span></p>
+      <p class="section-name" id="section-name"></p>
+      <p class="attack" id="attack"></p>
+      <h2 class="tech" id="tech"></h2>
+      <p class="note" id="note"></p>
+      <p class="gloss" id="gloss"></p>
+      <span class="kanji" id="kanji" lang="ja" aria-hidden="true"></span>
+    </article>
+
+    <div class="timer" id="timer" hidden>
+      <div class="timer-bar"><span id="timer-fill"></span></div>
+      <button id="pause" class="ghost small" type="button">Pause</button>
+    </div>
+
+    <div class="controls">
+      <button id="prev" class="secondary" type="button" aria-label="Mouvement précédent">←</button>
+      <button id="repeat" class="secondary" type="button" aria-label="Redire le mouvement" hidden>Redire</button>
+      <button id="next" class="primary" type="button">Suivant</button>
+    </div>
+
+    <details class="upcoming">
+      <summary>Voir l'ordre du tirage</summary>
+      <ol id="draw-list"></ol>
+    </details>
+  </section>
+
+  <!-- Fin -->
+  <section id="done" class="screen" hidden>
+    <p class="rei" lang="ja" aria-hidden="true">礼</p>
+    <h2>Tirage terminé</h2>
+    <p class="lead" id="done-text"></p>
+    <button id="again" class="primary" type="button">Nouveau tirage</button>
+    <button id="back-home" class="ghost" type="button">Retour à l'accueil</button>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

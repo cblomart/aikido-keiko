@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#f3efe6"/>
+  <!-- ceinture nouée -->
+  <rect x="0" y="206" width="512" height="100" fill="#2c6a43"/>
+  <path d="M236 300 L176 432 L232 444 L272 306 Z" fill="#2c6a43"/>
+  <path d="M276 300 L336 432 L280 444 L240 306 Z" fill="#245a38"/>
+  <rect x="196" y="190" width="120" height="132" rx="14" fill="#1f4f31"/>
+  <rect x="196" y="244" width="120" height="6" fill="#2c6a43" opacity=".6"/>
+</svg>

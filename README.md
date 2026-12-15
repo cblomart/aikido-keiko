@@ -1,0 +1,23 @@
+# Aïkido keiko — ceinture verte (3e kyû)
+
+Petite appli web pour réviser le programme 3e kyû du [Shizen Dojo Nivelles](https://www.shizendojo.be/aikido/passages-de-grade/).
+Elle tire les mouvements au hasard en gardant l'ordre de l'examen : suwari waza, hanmi handachi waza, tachi waza, puis kokyû-hô.
+
+- Annonce vocale du mouvement (en japonais si l'appareil a une voix japonaise).
+- Passage automatique au mouvement suivant, pour garder les mains libres.
+- Fonctionne hors ligne une fois ouverte, et s'installe sur l'écran d'accueil du téléphone.
+
+## Fichiers
+
+- `index.html`, `style.css`, `app.js` : l'appli. Aucun outil de build, aucune dépendance.
+- `app.js` contient le programme (`SECTIONS`, `ATTACKS`, `TECHS`) : c'est là qu'on corrige ou qu'on ajoute un mouvement.
+- `sw.js`, `manifest.webmanifest`, `icon*` : fonctionnement hors ligne et installation.
+- `CNAME` : nom de domaine de GitHub Pages (`aikido.surestacks.io`).
+
+## Essayer en local
+
+```sh
+python3 -m http.server 8000
+```
+
+Le programme est indicatif : c'est le professeur qui décide du contenu de l'examen.

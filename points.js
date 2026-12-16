@@ -24,17 +24,19 @@ const POINTS = {
 
   section: {
     suwari: [
+      "Presque jamais de face : un genou et la main du même côté devant, comme une garde debout. Même côté qu'uke sur shômen uchi, côté opposé sur katate-dori.",
       "Sur les orteils (kiza) dès que ça bouge, hanches basses et mobiles.",
       "Se déplacer vraiment en shikko : c'est le genou et la hanche qui entrent, pas seulement les bras.",
       "Dos vertical : ne pas se lever ni se coucher sur uke pour finir."
     ],
     hanmi: [
+      "En garde à genoux, un genou et une main devant, sur les orteils : pas assis de face à attendre.",
       "Garder son axe sous uke debout : ne pas se laisser tirer vers le haut ni écraser.",
       "Se servir de la différence de hauteur : amener uke vers le bas, dans son déséquilibre avant.",
       "Déplacements amples en shikko, bras devant le centre, comme une coupe de sabre."
     ],
     tachi: [
-      "Hanmi net au départ, genoux souples, pieds mobiles.",
+      "Hanmi net au départ : un pied et la main du même côté devant, bassin de trois quarts, genoux souples. Même pied qu'uke sur shômen uchi, pied opposé sur katate-dori.",
       "Finir debout et stable, face à uke, prêt pour l'attaque suivante."
     ],
     zagi: [
@@ -126,9 +128,9 @@ const POINTS = {
     ],
     kokyuNage: [
       "Pas de clé : tout repose sur le placement et le moment.",
-      "Absorber en tenkan, uke déséquilibré vers l'avant, puis entrer à côté de lui, hanche proche.",
-      "Le bras relâché monte devant lui puis coupe vers l'arrière et le bas, sur l'expiration.",
-      "Ne pas pousser de l'épaule ni se pencher en arrière."
+      "Absorber en tenkan : uke arrive à côté de toi, tourné du même côté, déjà en déséquilibre vers l'avant.",
+      "Le bras saisi, relâché, s'étend devant toi comme un sabre, puis coupe vers l'avant et le bas en avançant, sur l'expiration.",
+      "C'est ton avancée qui projette : ne pas tirer uke ni plonger avec lui."
     ],
     udeKime: [
       "Bras d'uke en extension, paume vers le haut, son poignet tenu bas.",

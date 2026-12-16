@@ -1,24 +1,39 @@
 "use strict";
 
-const { yawFrame, add, sub, mul, norm, mix, dot } = require("./rig.js");
+const { yawFrame, add, sub, mul, norm, mix, dot, L } = require("./rig.js");
 
-/* Un personnage : T = tori (hakama hachuré), U = uke. */
+/* Un personnage : T = tori (hakama hachuré), U = uke.
+   `face` est la ligne de garde : la direction vers laquelle il travaille. Les helpers de garde
+   ouvrent ensuite le bassin par rapport à cette ligne (hanmi) ; p.b() reste repéré sur la ligne. */
 function person(name, x, z, face, o = {}) {
   const Y = yawFrame(face);
-  const p = { name, pos: [x, o.y ?? 0.90, z], face, hakama: name === "T", ...o };
+  const p = { name, pos: [x, o.y ?? 0.90, z], face, line: face, hakama: name === "T", ...o };
   delete p.y;
   /* point repéré par rapport au bassin : devant, à gauche, hauteur absolue */
   p.b = (fwd, left, y) => [x + fwd * Y.f[0] + left * Y.l[0], y, z + fwd * Y.f[2] + left * Y.l[2]];
+  /* direction horizontale : angle compté depuis la ligne de garde, positif vers la gauche */
+  p.dir = (deg) => yawFrame(face + deg).f;
   return p;
 }
 
-/* Garde : pied `lead` devant. */
+/* Ouvre le bassin : le côté du pied (ou du genou) avant passe devant, la tête reste vers le partenaire. */
+function open(p, sg, turn) {
+  p.face = p.line - sg * turn;
+  const h = p.head || {};
+  p.head = { ...h, yaw: (h.yaw || 0) + sg * turn * 0.9 };
+}
+
+/* Hanmi debout : pied `lead` devant sur la ligne, pied arrière ouvert, bassin de trois quarts.
+   o.len : longueur de la garde, o.turn : ouverture du bassin (0 = de face), o.shift : poids vers l'avant. */
 function hanmi(p, lead, o = {}) {
-  const lenS = o.len ?? 0.50, wid = o.wid ?? 0.16, back = o.back ?? 50;
+  const lenS = o.len ?? 0.50, wid = o.wid ?? 0.14, back = o.back ?? 60, turn = o.turn ?? 28;
   const sg = lead === "L" ? 1 : -1, other = lead === "L" ? "R" : "L";
+  const sh = o.shift ?? 0.04;
   if (o.y !== undefined) p.pos[1] = o.y;
-  p["leg" + lead] = { to: p.b(lenS / 2, sg * wid / 2, 0.08), ...(o.front || {}) };
-  p["leg" + other] = { to: p.b(-lenS / 2, -sg * wid / 2, 0.08), foot: -sg * back, ...(o.rear || {}) };
+  open(p, sg, turn);
+  const fF = p.dir(sg * (o.toe ?? 0)), fB = p.dir(-sg * back);
+  p["leg" + lead] = { to: p.b(lenS / 2 + sh, sg * wid / 2, 0.08), foot: fF, poleW: add(fF, [0, 0.1, 0]), ...(o.front || {}) };
+  p["leg" + other] = { to: p.b(-lenS / 2 + sh, -sg * wid / 2, 0.08), foot: fB, poleW: add(mix(fF, fB, 0.6), [0, 0.1, 0]), ...(o.rear || {}) };
   return p;
 }
 
@@ -31,7 +46,7 @@ function shizen(p, o = {}) {
   return p;
 }
 
-/* Seiza : assis sur les talons. */
+/* Seiza : assis sur les talons, pieds à plat, de face (zagi). */
 function seiza(p, o = {}) {
   const spread = o.spread ?? 0.11;
   p.pos[1] = o.y ?? 0.33;
@@ -39,14 +54,38 @@ function seiza(p, o = {}) {
   return p;
 }
 
-/* Un genou au sol, l'autre levé (pied `up` à plat devant). */
-function kneeUp(p, up, o = {}) {
-  const sg = up === "L" ? 1 : -1, other = up === "L" ? "R" : "L";
-  p.pos[1] = o.y ?? 0.40;
-  p["leg" + up] = { to: p.b(o.fwd ?? 0.30, sg * (o.wid ?? 0.14), 0.08), pole: [1, 0.8, 0.2] };
-  p["leg" + other] = { to: p.b(o.backFwd ?? -0.22, -sg * 0.10, 0.08), pole: [1, -0.4, 0.2], foot: "back" };
+/* À genoux sur les orteils (kiza), comme on travaille en suwari waza.
+   lead  : genou avancé ("L", "R" ou null pour rester de face) ;
+   o.up  : true = le pied avant est posé à plat, genou levé (on entre ou on frappe) ;
+   o.rise: 0 = assis sur les talons, 1 = dressé sur les genoux ;
+   o.turn: ouverture du bassin ; o.a / o.b : angle du genou avant / arrière par rapport à la ligne. */
+function kiza(p, lead, o = {}) {
+  const sg = lead === "L" ? 1 : lead === "R" ? -1 : 0;
+  const rise = o.rise ?? 0;
+  p.pos[1] = o.y ?? (0.40 + 0.15 * rise);
+  if (sg) open(p, sg, o.turn ?? 28);
+  const back = o.back ?? (0.10 + 0.32 * rise), sep = o.sep ?? (0.06 + 0.04 * rise);
+  const kneeAt = (ang) => (c, j, H) => {
+    const d = p.dir(ang), drop = H[1] - 0.07;
+    const reach = Math.sqrt(Math.max(1e-4, L.thigh * L.thigh - drop * drop));
+    return [H[0] + d[0] * reach, 0.07, H[2] + d[2] * reach];
+  };
+  const heelAt = (ss) => () => p.b(-back, ss * sep, 0.15);
+  for (const [s, ss] of [["L", 1], ["R", -1]]) {
+    const front = sg === ss;
+    if (front && o.up) {
+      const fF = p.dir(sg * (o.toe ?? 0));
+      p["leg" + s] = { to: p.b(o.fwd ?? 0.34, ss * (o.wid ?? 0.13), 0.08), foot: fF, poleW: add(fF, [0, 1.2, 0]) };
+      continue;
+    }
+    const ang = sg === 0 ? ss * (o.a ?? 14) : front ? ss * (o.a ?? 6) : ss * (o.b ?? (o.up ? 50 : 62));
+    p["leg" + s] = { knee: kneeAt(ang), to: heelAt(ss), foot: "tuck" };
+  }
   return p;
 }
+
+/* Un genou au sol, l'autre levé : pied `up` posé à plat devant. */
+const kneeUp = (p, up, o = {}) => kiza(p, up, { up: true, ...o });
 
 /* Cible : la main vient saisir (ou se poser sur) le point p, poignet en retrait de d. */
 const grab = (pf, d = 0.07) => (c, j, S) => { const p = pf(c); return add(p, mul(norm(sub(S, p)), d)); };
@@ -77,4 +116,4 @@ const cover = (who, side, o = {}) => {
 /* Point entre deux articulations d'un personnage. */
 const between = (who, a, b, t) => (c) => mix(c[who][a], c[who][b], t);
 
-module.exports = { person, hanmi, shizen, seiza, kneeUp, grab, grip, cover, between };
+module.exports = { person, hanmi, shizen, seiza, kiza, kneeUp, grab, grip, cover, between };

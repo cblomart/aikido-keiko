@@ -51,5 +51,24 @@ const PICS = {
 };
 `;
 fs.writeFileSync(path.join(__dirname, "..", "..", "images.js"), js);
+/* Tableau des références (images arrêtées qui ont servi à poser chaque dessin). */
+const refs = JSON.parse(fs.readFileSync(path.join(__dirname, "references.json"), "utf8"));
+const start = (t) => Math.floor(parseFloat(t.replace(",", ".")));
+let md = `# Références des dessins
+
+Chaque position a été posée, puis contrôlée, sur des images arrêtées de vidéos de Christian Tissier et,
+quand le plan est plus lisible, de François Pichereau (même ligne). Les vidéos ne sont ni copiées ni
+reproduites : elles ont seulement servi à vérifier les placements (garde, distance, hauteur des mains,
+orientation des corps). Fichier généré par \`build.js\` à partir de \`references.json\`.
+
+| Dessin | Ce qu'il montre | Référence (instant en secondes) |
+| --- | --- | --- |
+`;
+for (const s of scenes) {
+  const list = (refs[s.id] || []).map(([who, what, t, v]) => `${who}, « ${what} », ${t} s — [vidéo](https://www.youtube.com/watch?v=${v}&t=${start(t)}s)`);
+  if (!list.length) warnings.push(s.id + " : pas de référence");
+  md += `| \`${s.id}\` | ${s.title.split(" : ")[0]} | ${list.join("<br>")} |\n`;
+}
+fs.writeFileSync(path.join(__dirname, "references.md"), md);
 console.log(scenes.length + " dessins, " + Math.round(total / 1024) + " Ko au total");
 if (warnings.length) console.log([...new Set(warnings)].join("\n"));

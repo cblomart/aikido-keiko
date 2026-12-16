@@ -107,7 +107,8 @@ function solve(spec, ctx, scene) {
     const given = !!t;
     if (!t) t = add(S, comb(C, [0.10, -0.53, sg * 0.07]));
     const pv = a.pole || [-0.5, -0.6, 0.5];
-    const r = ik(S, t, L.upperArm, L.foreArm, comb(C, [pv[0], pv[1], sg * pv[2]]));
+    /* pole : dans le repère du buste (arrière, haut, dehors) ; poleW : direction absolue */
+    const r = ik(S, t, L.upperArm, L.foreArm, res(a.poleW, S) || comb(C, [pv[0], pv[1], sg * pv[2]]));
     if (given && r.reach !== true && scene.final) warnings.push(`${scene.id}: ${spec.name}.arm${s} trop court de ${(r.reach * 100).toFixed(0)} cm`);
     j["E" + s] = r.mid; j["wrist" + s] = r.end;
     let hd = res(a.hand, S);
@@ -121,18 +122,37 @@ function solve(spec, ctx, scene) {
   for (const [s, sg] of [["L", 1], ["R", -1]]) {
     const g = spec["leg" + s] || {};
     const H = j["H" + s];
-    let t = res(g.to, H);
-    const given = !!t;
-    if (!t) t = add([H[0], 0.08, H[2]], mul(Y.l, sg * 0.03));
-    const pv = g.pole || [1, 0, 0.15];
-    const r = ik(H, t, L.thigh, L.shin, comb(R, [pv[0], pv[1], sg * pv[2]]));
-    if (given && r.reach !== true && scene.final) warnings.push(`${scene.id}: ${spec.name}.leg${s} trop court de ${(r.reach * 100).toFixed(0)} cm`);
+    const kt = res(g.knee, H);
+    let r;
+    if (kt) {
+      /* genou imposé (appuis au sol) : la cuisse vise le genou, le tibia vise la cheville */
+      const K = add(H, mul(norm(sub(kt, H)), L.thigh));
+      let at = typeof g.to === "function" ? g.to(ctx, j, H, K) : g.to;
+      if (!at) at = add(K, [0, -L.shin, 0]);
+      r = { mid: K, end: add(K, mul(norm(sub(at, K)), L.shin)) };
+    } else {
+      let t = res(g.to, H);
+      const given = !!t;
+      if (!t) t = add([H[0], 0.08, H[2]], mul(Y.l, sg * 0.03));
+      const pv = g.pole || [1, 0, 0.15];
+      r = ik(H, t, L.thigh, L.shin, res(g.poleW, H) || comb(R, [pv[0], pv[1], sg * pv[2]]));
+      if (given && r.reach !== true && scene.final) warnings.push(`${scene.id}: ${spec.name}.leg${s} trop court de ${(r.reach * 100).toFixed(0)} cm`);
+    }
     j["K" + s] = r.mid; j["A" + s] = r.end;
+    const hz = (v) => norm([v[0], 0, v[2]]);
+    if (g.foot === "tuck") {
+      /* orteils retournés (kiza) : le pied est dressé, le talon en haut, les orteils au sol vers le genou */
+      const h = hz(sub(r.mid, r.end));
+      j["toe" + s] = [r.end[0] + h[0] * 0.05, 0.035, r.end[2] + h[2] * 0.05];
+      j["heel" + s] = add(r.end, mul(h, -0.04));
+      continue;
+    }
     let fd;
     if (g.foot === "back") fd = mul(Y.f, -1);
+    else if (g.foot === "flat") fd = hz(sub(r.end, r.mid));
     else if (Array.isArray(g.foot)) fd = norm(g.foot);
     else fd = yawFrame((spec.face || 0) + (g.foot || 0)).f;
-    const drop = g.foot === "back" ? -0.045 : -0.05;
+    const drop = g.foot === "back" || g.foot === "flat" ? -0.045 : -0.05;
     j["toe" + s] = add(add(r.end, mul(fd, 0.17)), [0, drop, 0]);
     j["heel" + s] = add(add(r.end, mul(fd, -0.05)), [0, -0.045, 0]);
   }
@@ -141,7 +161,7 @@ function solve(spec, ctx, scene) {
 
 function partsOf(j, spec) {
   const out = [];
-  const P = (name, spheres, o = {}) => out.push({ name, spheres, fig: spec.name, hatch: !!o.hatch, bias: o.bias || 0, kind: o.kind || "body", grip: o.grip || null });
+  const P = (name, spheres, o = {}) => out.push({ name, spheres, fig: spec.name, hatch: !!o.hatch, bias: o.bias || 0, kind: o.kind || "body", grip: o.grip || null, over: o.over || null });
   const hk = !!spec.hakama;
   P("head", [
     [add(j.Hc, mul(j.Hf.u, 0.02)), 0.10],
@@ -163,11 +183,16 @@ function partsOf(j, spec) {
       P("thigh" + s, [[j["H" + s], 0.088], [j["K" + s], 0.062]]);
       P("shin" + s, [[j["K" + s], 0.062], [j["A" + s], 0.045]]);
     }
-    P("foot" + s, [[j["heel" + s], 0.04], [j["toe" + s], 0.034]], { bias: hk ? 0.25 : -0.01 });
+    /* pied de tori : debout, il dépasse du bas de sa jambe de hakama ; à genoux, il garde sa vraie profondeur */
+    const kneeling = ["tuck", "back", "flat"].includes((spec["leg" + s] || {}).foot);
+    P("foot" + s, [[j["heel" + s], 0.04], [j["toe" + s], 0.034]], { bias: hk && kneeling ? 0.02 : -0.01, over: hk && !kneeling ? "hakama" + s : null });
   }
   if (hk) {
-    const hem = (s) => mix(j["K" + s], j["A" + s], 0.88);
-    P("hakama", [[j.HL, 0.115], [j.HR, 0.115], [j.KL, 0.10], [j.KR, 0.10], [hem("L"), 0.105], [hem("R"), 0.105]], { hatch: true, bias: spec.hakamaBias || 0 });
+    /* hakama : une jambe large par côté, pour que la garde (quel pied est devant) reste lisible */
+    for (const s of ["L", "R"]) {
+      const hem = mix(j["K" + s], j["A" + s], 0.80);
+      P("hakama" + s, [[j["H" + s], 0.118], [j["K" + s], 0.105], [hem, 0.108]], { hatch: true, bias: spec.hakamaBias || 0 });
+    }
   }
   return out;
 }
@@ -346,7 +371,7 @@ function renderScene(scene, opts = {}) {
       grow(poly);
       /* membres du côté éloigné : trait plus clair, pour lire la profondeur */
       const sideOf = part.name.slice(-1), other = sideOf === "L" ? "R" : "L";
-      const isArm = /^(uarm|farm|hand)/.test(part.name), isLeg = /^(thigh|shin|foot)/.test(part.name);
+      const isArm = /^(uarm|farm|hand)/.test(part.name), isLeg = /^(thigh|shin|foot|hakama)/.test(part.name);
       const root = isArm ? "S" : "H";
       /* scene.strong : membres à garder en trait plein même du côté éloigné, ex. ["T.armL"] */
       const kept = (isArm && scene.strongArms) || (scene.strong || []).includes(spec.name + "." + (isArm ? "arm" : "leg") + sideOf);
@@ -377,6 +402,11 @@ function renderScene(scene, opts = {}) {
     const limb = LIMB[[g.a.slice(0, -1), g.b.slice(0, -1)].sort().join("+")];
     const held = limb && items.find((x) => x.part.fig === g.who && x.part.name === limb + g.a.slice(-1));
     if (held) it.depth = Math.max(it.depth, held.depth + 0.004);
+  }
+  for (const it of items) {
+    if (!it.part.over) continue;
+    const base = items.find((x) => x.part.fig === it.part.fig && x.part.name === it.part.over);
+    if (base) it.depth = Math.max(it.depth, base.depth + 0.004);
   }
   items.sort((a, b) => a.depth - b.depth);
 

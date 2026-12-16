@@ -1,6 +1,6 @@
 "use strict";
 
-const { yawFrame, add, sub, mul, norm, mix } = require("./rig.js");
+const { yawFrame, add, sub, mul, norm, mix, dot } = require("./rig.js");
 
 /* Un personnage : T = tori (hakama hachuré), U = uke. */
 function person(name, x, z, face, o = {}) {
@@ -51,7 +51,30 @@ function kneeUp(p, up, o = {}) {
 /* Cible : la main vient saisir (ou se poser sur) le point p, poignet en retrait de d. */
 const grab = (pf, d = 0.07) => (c, j, S) => { const p = pf(c); return add(p, mul(norm(sub(S, p)), d)); };
 
+/* Saisie : la main enserre le membre de `who` entre les articulations a et b
+   (t = 0 : en a ; pour un poignet, a = le poignet et b = le coude, t vers 0,17).
+   La main arrive en travers du membre ; `from` impose le côté d'où elle vient. */
+const grip = (who, a, b, t = 0.17, o = {}) => {
+  const { pole, ...g } = o;
+  return { grip: { who, a, b, t, ...g }, ...(pole ? { pole } : {}) };
+};
+
+/* Main posée à plat sur la main de l'autre (elle la recouvre, du côté d'où vient le bras). */
+const cover = (who, side, o = {}) => {
+  const normal = (c, S) => {
+    const h = c[who], hd = h["hd" + side];
+    let v = o.from || sub(S, add(h["wrist" + side], mul(hd, 0.06)));
+    v = sub(v, mul(hd, dot(v, hd)));
+    return norm(v);
+  };
+  return {
+    to: (c, j, S) => add(add(c[who]["wrist" + side], mul(normal(c, S), o.off ?? 0.05)), mul(c[who]["hd" + side], o.along ?? -0.01)),
+    hand: (c) => c[who]["hd" + side],
+    ...(o.pole ? { pole: o.pole } : {})
+  };
+};
+
 /* Point entre deux articulations d'un personnage. */
 const between = (who, a, b, t) => (c) => mix(c[who][a], c[who][b], t);
 
-module.exports = { person, hanmi, shizen, seiza, kneeUp, grab, between };
+module.exports = { person, hanmi, shizen, seiza, kneeUp, grab, grip, cover, between };

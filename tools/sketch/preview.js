@@ -11,7 +11,9 @@ const { scenes } = require("./scenes.js");
 (async () => {
   const out = process.argv[2];
   const ids = process.argv[3] && process.argv[3] !== "all" ? process.argv[3].split(",") : null;
-  const azs = process.argv[4] && process.argv[4] !== "-" ? process.argv[4].replace(/^az=/, "").split(",").map(Number) : [null];
+  /* vues : "az=30,60" ou, avec la hauteur, "az=30/25,60/40" */
+  /* dans la liste, "o" désigne la vue propre à la scène : "az=o,0/88" */
+  const azs = process.argv[4] && process.argv[4] !== "-" ? process.argv[4].replace(/^az=/, "").split(",").map((v) => (v === "o" ? null : v)) : [null];
   const size = Number(process.argv[5] || 360);
   const cols = Number(process.argv[6] || 4);
   let html = `<style>body{margin:0;background:#888;font:12px sans-serif}div.g{display:grid;grid-template-columns:repeat(${cols},${size}px);gap:4px;padding:4px}div.c{position:relative;background:#fff}div.c svg{display:block;width:${size}px;height:${size}px}div.c span{position:absolute;left:3px;top:2px;background:#000a;color:#fff;padding:0 4px}</style><div class="g">`;
@@ -20,8 +22,9 @@ const { scenes } = require("./scenes.js");
     if (ids && !ids.includes(s.id)) continue;
     for (const az of azs) {
       const sc = { id: s.id, ...s.build() };
-      const { svg } = renderScene(sc, az === null ? {} : { az });
-      html += `<div class="c">${svg}<span>${s.id}${az === null ? " az" + sc.cam.az : " az" + az}</span></div>`;
+      const view = az === null ? {} : { az: Number(az.split("/")[0]), ...(az.includes("/") ? { el: Number(az.split("/")[1]) } : {}) };
+      const { svg } = renderScene(sc, view);
+      html += `<div class="c">${svg}<span>${s.id}${az === null ? " az" + sc.cam.az + "/" + sc.cam.el : " az" + az}</span></div>`;
       n++;
     }
   }

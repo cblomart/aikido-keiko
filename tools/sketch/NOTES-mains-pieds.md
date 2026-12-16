@@ -144,3 +144,24 @@ lisible sous le hakama, il est déduit de la garde et du type de pas.
   genou levé (6,9), bras levés (7,4), pivote dessous (7,9), face à uke (8,4–8,9), coupe (9,4).
 - **Hanmi handachi uchi kaiten-nage** (pOLjrSaKR2s 6,1–13,1) : entre à genoux vers l'avant sous le bras
   (6,6–7,6), pivote (8,1–8,6), face à uke (9,1–10,1), puis coupe, nuque, bras poussé vers l'avant.
+
+## Bras et épaules : ce que le contrôle 3D a montré (décembre 2026)
+
+Le premier dessin d'irimi-nage donnait à tori « deux bras greffés sur la même épaule ». La cause était
+dans la pose, pas seulement dans le point de vue : la nuque d'uke était placée à côté et en arrière de
+l'épaule droite de tori, si bien que son bras gauche y allait tout droit, à travers sa propre poitrine.
+
+- Irimi-nage (Pichereau, 6,6 à 7,2 s, gros plans) : la tête d'uke est DEVANT l'épaule droite de tori ;
+  le coude gauche de tori part devant sa poitrine, à hauteur d'épaule, et l'avant-bras revient vers
+  l'épaule droite jusqu'à la nuque. Le bras droit monte tout près du visage d'uke, en arc au-dessus de
+  sa tête, puis coupe vers l'avant pendant que les hanches tournent.
+- Règle générale : une main ne peut tenir quelque chose devant l'épaule opposée que coude en avant.
+  Si la cible est à côté ou derrière cette épaule, c'est le corps qu'il faut tourner, pas le bras.
+- Ude kime-nage : tori est contre le flanc d'uke, l'épaule engagée sous son bras ; le poignet tenu
+  arrive devant l'épaule du même côté que la main qui tient, pas en travers du corps.
+- Shihô-nage à genoux, tenchi-nage : les jambes de tori et d'uke se croisaient ; uke a maintenant la
+  jambe du côté de tori en arrière.
+
+Ces défauts ne se voient pas toujours à l'œil sur une planche : `collide.js` les mesure (membre qui
+traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bras se voit partir de son
+épaule depuis le point de vue retenu.

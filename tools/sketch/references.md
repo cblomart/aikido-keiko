@@ -29,7 +29,7 @@ orientation des corps). Fichier généré par `build.js` à partir de `reference
 | `shiho` | Shihô-nage | F. Pichereau, « tachi waza, ryote dori, shihoo nage », 9,2 à 10,4 s — [vidéo](https://www.youtube.com/watch?v=K6vZ7ok8AKg&t=9s) |
 | `shiho-hanmi` | Shihô-nage, toi à genoux | F. Pichereau, « hanmi hantachi, katate dori, shihoo nage », 13,4 à 13,8 s — [vidéo](https://www.youtube.com/watch?v=aPrGOf0qDac&t=13s) |
 | `tenchi` | Tenchi-nage | C. Tissier, « katate dori, tenchi nage », 8,9 à 9,3 s — [vidéo](https://www.youtube.com/watch?v=kcjIo5x_KvA&t=8s)<br>C. Tissier, « yokomen uchi, tenchi nage », 3,2 à 3,7 s — [vidéo](https://www.youtube.com/watch?v=9iVgaQk6Hp8&t=3s) |
-| `irimi` | Irimi-nage | F. Pichereau, « tachi waza, shomen uchi, irimi nage », 6,2 à 7,3 s — [vidéo](https://www.youtube.com/watch?v=Km_UCCs5nl0&t=6s) |
+| `irimi` | Irimi-nage | F. Pichereau, « tachi waza, shomen uchi, irimi nage », 6,6 à 7,2 s — [vidéo](https://www.youtube.com/watch?v=Km_UCCs5nl0&t=6s) |
 | `kaiten` | Kaiten-nage | F. Pichereau, « tachi waza, katate dori, soto kaiten nage », 10,6 à 12,4 s — [vidéo](https://www.youtube.com/watch?v=c1nhaYBZ2No&t=10s) |
 | `kaiten-hanmi` | Kaiten-nage, toi à genoux | F. Pichereau, « hanmi hantachi, katate dori, soto kaiten nage », 15,4 s — [vidéo](https://www.youtube.com/watch?v=-_G-C24DgeE&t=15s) |
 | `kokyunage` | Kokyû-nage | F. Pichereau, « tachi waza, katate dori, kokyu nage », 7,0 à 8,8 s — [vidéo](https://www.youtube.com/watch?v=rPiRb-2qUDQ&t=7s) |

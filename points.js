@@ -123,7 +123,7 @@ const POINTS = {
     ],
     irimi: [
       "Entrer franchement dans le dos d'uke, hanche contre hanche.",
-      "Les mains : l'une à sa nuque (au col), sa tête amenée contre ton épaule, c'est là qu'il perd son axe ; l'autre bras monte devant lui, main ouverte.",
+      "Les mains : l'une tient sa nuque (au col), ton coude devant ta poitrine et l'avant-bras replié vers ton autre épaule ; sa tête vient devant cette épaule, c'est là qu'il perd son axe. L'autre bras monte contre son visage, main ouverte.",
       "Le bras monte en arc devant lui puis coupe vers le bas en avançant le pied : pas un coup de bras en travers du cou.",
       "Rester vertical, ne pas tirer uke en arrière avec la force."
     ],

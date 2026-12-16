@@ -558,7 +558,7 @@ details summary {
 .criteria dd { margin: 0.1rem 0 0; font-size: 0.92rem; }
 
 .pics-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-.pics-strip[data-count="2"], .pics-strip[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
+.pics-strip[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
 
 .pics-strip figure { margin: 0; min-width: 0; }
 

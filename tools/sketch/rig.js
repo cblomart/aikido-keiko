@@ -682,5 +682,57 @@ function renderCloseup(scene, at, rw, az, el, px = 420) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}"><rect width="${px}" height="${px}" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" transform="translate(${px / 2} ${px / 2}) scale(${f2(k)}) translate(${f1(-c[0])} ${f1(-c[1])})">${body}</g></svg>`;
 }
 
-module.exports = { renderScene, renderCloseup, yawFrame, add, sub, mul, norm, mix, len, dot, cross, warnings, L,
+/* ---------- Contrôle de lisibilité ----------
+   Ce que l'œil voit vraiment : pour chaque partie du corps, la part qui n'est pas recouverte par une
+   partie dessinée devant elle. Sert à repérer un bras dont on voit la main mais pas l'épaule (il semble
+   alors partir d'ailleurs) et à choisir le point de vue qui montre le mieux les quatre bras. */
+function inside(poly, p) {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    if (Math.abs(c) < 1e-9) continue;
+    if (!sign) sign = Math.sign(c); else if (Math.sign(c) !== sign) return false;
+  }
+  return true;
+}
+function solveAll(scene) {
+  scene.final = false;
+  let ctx = {};
+  for (let pass = 0; pass < 6; pass++) { const next = {}; for (const spec of scene.figs) next[spec.name] = solve(spec, ctx, scene); ctx = next; }
+  return ctx;
+}
+const isArm = (n) => /^(uarm|farm|hand_)/.test(n);
+function visibility(scene, ctx, az, el) {
+  const cam = camera(az, el);
+  const { items } = layout(scene, ctx, cam);
+  const vis = {};
+  items.forEach((it, i) => {
+    if (it.hair) return;
+    /* points d'échantillonnage : le long de l'axe de la partie */
+    const cs = it.part.spheres.map(([c]) => proj(cam, c));
+    const pts = [];
+    for (let k = 0; k + 1 < cs.length || k === 0; k++) {
+      const a = cs[k], b = cs[Math.min(k + 1, cs.length - 1)];
+      for (let t = 0.1; t <= 0.91; t += 0.2) pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      if (cs.length === 1) break;
+    }
+    let seen = 0;
+    for (const p of pts) {
+      let hidden = false;
+      for (let j = i + 1; j < items.length && !hidden; j++) {
+        const o = items[j];
+        if (o.hair || (o.part.fig === it.part.fig && o.part.name.slice(0, 5) === it.part.name.slice(0, 5))) continue;
+        /* un bras replié se cache lui-même (l'avant-bras devant le haut du bras) : on voit le coude, ce n'est pas un bras « greffé » */
+        if (o.part.fig === it.part.fig && isArm(o.part.name) && isArm(it.part.name) && o.part.name.slice(-1) === it.part.name.slice(-1)) continue;
+        if (inside(o.poly, p)) hidden = true;
+      }
+      if (!hidden) seen++;
+    }
+    vis[it.part.fig + "." + it.part.name] = seen / pts.length;
+  });
+  return vis;
+}
+
+module.exports = { renderScene, renderCloseup, solveAll, visibility, partsOf, yawFrame, add, sub, mul, norm, mix, len, dot, cross, warnings, L,
   draw: { hull, circlePts, closedPath, resample, jitter, rng, f1, PENCIL, FAR, ACCENT, TONE } };

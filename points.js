@@ -46,26 +46,31 @@ const POINTS = {
 
   attack: {
     katate: [
+      "La saisie : la paume d'uke sur l'extérieur de ton poignet, son pouce par-dessus, ses doigts par-dessous ; ta main reste ouverte, pouce en haut.",
       "Main ouverte et vivante, coude bas : ne pas tirer ni raidir le bras saisi.",
       "Sortir de la ligne en gardant la main saisie devant ton centre.",
       "Uke garde une saisie franche pendant toute la technique."
     ],
     ryote: [
+      "La saisie : chaque main d'uke prend le poignet d'en face, paume dehors, pouce par-dessus.",
       "Ne pas lutter contre les deux mains : une main guide, l'autre accompagne.",
       "Prendre le déséquilibre dès le contact, mains devant le centre.",
       "Coudes bas, épaules relâchées."
     ],
     morote: [
+      "La saisie : ses deux mains côte à côte près de ton poignet, comme sur un manche de sabre ; la première est celle de katate-dori, l'autre vient juste derrière.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",
       "La main saisie reste devant toi, doigts ouverts."
     ],
     shomen: [
+      "Les mains : uke frappe du tranchant, doigts serrés ; tu le reçois du tranchant, main ouverte, l'autre main vers son coude.",
       "Entrer sur la frappe, ne pas l'attendre ni reculer.",
       "Sortir de la ligne de coupe et prendre le contact tôt, avant que la frappe ne retombe.",
       "Uke frappe vraiment, du centre, vers le haut de la tête."
     ],
     yokomen: [
+      "Les mains : ton tranchant sur l'intérieur de son avant-bras, l'autre main ouverte vers son visage.",
       "Ne pas bloquer en opposition : entrer à l'intérieur de la frappe ou l'accompagner en s'ouvrant.",
       "Garder la deuxième main en protection, atemi possible à l'entrée.",
       "Uke frappe en diagonale vers la tempe en avançant."
@@ -79,50 +84,52 @@ const POINTS = {
 
   tech: {
     ikkyo: [
-      "Contrôle du coude et du poignet, bras devant ton centre.",
+      "Les mains : l'une sur son poignet, posée par-dessus, contre ta hanche ; l'autre sur son coude, paume dessus. Son poignet plus haut que son coude, son coude plus haut que son épaule.",
       "Pousser le coude vers la tête d'uke pour casser sa posture, sans tirer le bras vers le bas.",
       "Omote : entrer droit dans son centre. Ura : tenkan dans son dos, il tourne autour de toi.",
       "Au sol : uke à plat ventre, son bras un peu plus haut que l'épaule, tes genoux encadrent le bras, dos droit."
     ],
     nikyo: [
       "Même entrée qu'ikkyô : le déséquilibre vient avant la clé.",
-      "Ura : la main d'uke plaquée dans le creux de ton épaule, son coude tenu, et c'est le centre qui descend, pas les bras qui tordent.",
+      "Ura : sa main plaquée dans le creux de ton épaule du même côté (sa main droite sur ton épaule droite), tenue par ta main de ce côté, coude bas ; ton autre main vient par-dessus sur son poignet. C'est le centre qui descend, pas les bras qui tordent.",
       "Poser la clé progressivement.",
-      "Au sol : son bras vertical contre ta poitrine, pris au creux du coude, rotation du buste vers sa tête."
+      "Au sol : son épaule entre tes genoux, son bras vertical contre ta poitrine, son poignet pris au creux de ton coude, ton autre main sur son coude ; rotation du buste vers sa tête."
     ],
     sankyo: [
+      "Les mains : ta main tient la sienne paume contre paume, comme une poignée de main, ses doigts dépassent vers le haut ; ton autre bras pèse sur son coude.",
       "Passer d'ikkyô à la prise sankyô sans lâcher le contrôle du coude ni rendre son équilibre à uke.",
       "Torsion en spirale : le coude d'uke monte, sa main reste devant ton centre.",
       "Couper vers l'avant et vers le bas pour l'amener au sol, sans le laisser se retourner vers toi.",
       "Au sol : bras vertical, main retournée tenue contre toi, rotation vers sa tête."
     ],
     kote: [
+      "Les mains : tes doigts à la base de son pouce, ton pouce sur le dos de sa main ; ton autre main vient par-dessus coiffer ses doigts et les rabat vers lui.",
       "Sortir de la ligne et prolonger le mouvement d'uke : le déséquilibre avant le retournement.",
       "Poignet d'uke bas et près de ton centre, retourné vers l'extérieur en changeant de direction.",
       "C'est le déplacement qui projette, pas la torsion en force.",
       "Au sol : contourner sa tête pour le retourner sur le ventre, coude contrôlé, immobilisation bras vertical."
     ],
     shiho: [
-      "Tenir le bras d'uke comme un sabre, en extension devant toi.",
+      "Les mains : toutes les deux sur son poignet, l'une contre l'autre, comme sur la poignée d'un sabre ; son bras en extension devant toi.",
       "Lever les mains devant le front et pivoter sous le bras avec les hanches, près d'uke, sans se baisser ni monter les épaules.",
       "Après le pivot : sa main ramenée à son épaule, coude plié, et couper droit vers le bas derrière son épaule, jamais vers l'extérieur.",
       "Garder le contrôle jusqu'au sol, rester droit."
     ],
     tenchi: [
       "Une main vers la terre, une vers le ciel, en même temps.",
-      "Main basse : couper derrière uke, dans son angle mort. Main haute : monter en spirale, coude bas, par-dessus son épaule.",
+      "Main basse : bras tendu le long de ta hanche, doigts écartés vers le sol. Main haute : elle monte en spirale devant sa poitrine, doigts vers le haut, coude bas, par-dessus son épaule.",
       "Entrer profondément sur le côté, pas en face de lui.",
       "C'est l'avancée du corps qui projette : ne pas pousser avec les bras ni se pencher."
     ],
     irimi: [
       "Entrer franchement dans le dos d'uke, hanche contre hanche.",
-      "Main à la nuque, sa tête amenée contre ton épaule : c'est là qu'il perd son axe.",
+      "Les mains : l'une à sa nuque (au col), sa tête amenée contre ton épaule, c'est là qu'il perd son axe ; l'autre bras monte devant lui, main ouverte.",
       "Le bras monte en arc devant lui puis coupe vers le bas en avançant le pied : pas un coup de bras en travers du cou.",
       "Rester vertical, ne pas tirer uke en arrière avec la force."
     ],
     kaiten: [
       "Atemi à l'entrée, puis couper le bras d'uke vers le bas et l'arrière : sa tête descend.",
-      "Une main garde sa tête basse à la nuque, l'autre remonte son bras le long de son dos.",
+      "Les mains : l'une à plat sur sa nuque, paume vers le bas, garde sa tête basse ; l'autre tient son poignet et monte son bras à la verticale dans son dos.",
       "Projeter vers l'avant en avançant, dans l'axe de son épaule.",
       "Ne pas lâcher la tête trop tôt, rester droit."
     ],
@@ -133,13 +140,13 @@ const POINTS = {
       "C'est ton avancée qui projette : ne pas tirer uke ni plonger avec lui."
     ],
     udeKime: [
-      "Bras d'uke en extension, paume vers le haut, son poignet tenu bas.",
-      "Ton bras passe sous le sien, juste au-dessus du coude.",
+      "Bras d'uke en extension, paume vers le haut ; ta main libre tient son poignet, d'abord haut devant ton visage.",
+      "Ton bras saisi passe sous le sien, juste au-dessus du coude, puis les deux bras s'étendent vers l'avant et le bas.",
       "Entrer avec tout le corps vers l'avant, hanche engagée : la projection part du centre.",
       "Ne pas forcer le coude vers le haut : uke doit pouvoir chuter en avant."
     ],
     kokyuHo: [
-      "Bras relâchés, coudes bas, doigts ouverts.",
+      "Les mains : doigts ouverts vers le haut, tranchants tournés vers lui, elles montent jusqu'à ses épaules ; bras relâchés, coudes bas.",
       "Monter les mains depuis le centre, en spirale, comme pour lever un sabre.",
       "Avancer les hanches pour déséquilibrer uke sur le côté arrière, sans pousser des épaules.",
       "Le suivre au sol, genoux près de lui, et garder le contrôle un instant."

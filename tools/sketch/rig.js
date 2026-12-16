@@ -61,6 +61,85 @@ function ik(root, target, l1, l2, pole) {
 
 const warnings = [];
 
+/* ---------- La main ----------
+   Repère de la main : d = du poignet vers les jointures, n = direction vers laquelle regarde la paume,
+   t = côté du pouce. Une main qui saisit enserre le membre comme un manche : le membre passe en travers
+   de la paume, à la base des doigts, les doigts font le tour d'un côté et le pouce de l'autre. */
+const HAND = { palmC: 0.072, palmT: 0.013 };
+const FING = [
+  { t: 0.031, d: 0.094, len: 0.072, r: 0.0092 },   /* index */
+  { t: 0.010, d: 0.099, len: 0.080, r: 0.0094 },   /* majeur */
+  { t: -0.011, d: 0.095, len: 0.074, r: 0.0090 },  /* annulaire */
+  { t: -0.031, d: 0.085, len: 0.058, r: 0.0082 }   /* auriculaire */
+];
+const THUMB = { d: 0.030, t: 0.034, n: 0.004, l1: 0.042, l2: 0.032, r: 0.0105 };
+/* c1, c2 : flexion des doigts (degrés) ; fan : écartement ; th : pouce, deux segments en composantes (d, t, n) */
+const POSES = {
+  open: { c1: 8, c2: 12, fan: [6, 1, -4, -10], th: [[0.55, 0.80, 0.05], [0.78, 0.60, 0.05]] },
+  blade: { c1: 3, c2: 5, fan: [1, 0, -1, -2], th: [[0.90, 0.38, 0.20], [0.97, 0.10, 0.22]] },
+  spread: { c1: 5, c2: 8, fan: [13, 4, -6, -17], th: [[0.40, 0.90, 0.0], [0.62, 0.78, 0.0]] },
+  relax: { c1: 22, c2: 30, fan: [3, 0, -2, -5], th: [[0.70, 0.55, 0.40], [0.85, 0.30, 0.42]] },
+  cup: { c1: 30, c2: 36, fan: [5, 1, -3, -8], th: [[0.45, 0.72, 0.45], [0.70, 0.48, 0.50]] },
+  fist: { c1: 86, c2: 98, fan: [0, 0, 0, 0], th: [[0.55, 0.35, 0.75], [0.30, -0.80, 0.50]] }
+};
+
+/* Chaîne de deux phalanges qui épouse un cylindre (coordonnées dans le plan d-n, centre du cylindre à l'origine). */
+function wrap2(p0, l1, l2, rho1, rho2, sign) {
+  const r0 = Math.hypot(p0[0], p0[1]), a0 = Math.atan2(p0[1], p0[0]);
+  const step = (ra, rb, l) => Math.acos(Math.max(-1, Math.min(1, (ra * ra + rb * rb - l * l) / (2 * ra * rb))));
+  const a1 = a0 + sign * step(r0, rho1, l1);
+  const a2 = a1 + sign * step(rho1, rho2, l2);
+  return [[rho1 * Math.cos(a1), rho1 * Math.sin(a1)], [rho2 * Math.cos(a2), rho2 * Math.sin(a2)]];
+}
+
+function handParts(W, d, n, t, pose, wrap) {
+  const pt = (xd, xt, xn) => add(add(add(W, mul(d, xd)), mul(t, xt)), mul(n, xn));
+  const P = POSES[pose] || POSES.open;
+  const out = [];
+  out.push({ name: "palm", spheres: [[pt(0.012, 0.024, 0), 0.013], [pt(0.012, -0.024, 0), 0.013], [pt(0.090, 0.034, 0), 0.013], [pt(0.081, -0.034, 0), 0.012], [pt(0.048, 0.036, 0.004), 0.015]] });
+  FING.forEach((f, i) => {
+    let p0 = pt(f.d, f.t, 0), p1, p2;
+    if (wrap) {
+      const cd = wrap.cd + f.t * (wrap.slope || 0), rr = wrap.r2 || wrap.r;
+      const [a, b] = wrap2([f.d - cd, -wrap.cn], f.len * 0.52, f.len * 0.48, rr + f.r + 0.002, rr + f.r + 0.001, 1);
+      p1 = pt(cd + a[0], f.t, wrap.cn + a[1]); p2 = pt(cd + b[0], f.t, wrap.cn + b[1]);
+    } else {
+      const fa = rad(P.fan[i]), c1 = rad(P.c1), c2 = rad(P.c1 + P.c2);
+      const df = add(mul(d, Math.cos(fa)), mul(t, Math.sin(fa)));
+      p1 = add(p0, mul(add(mul(df, Math.cos(c1)), mul(n, Math.sin(c1))), f.len * 0.52));
+      p2 = add(p1, mul(add(mul(df, Math.cos(c2)), mul(n, Math.sin(c2))), f.len * 0.48));
+    }
+    out.push({ name: "f" + i + "a", spheres: [[p0, f.r + 0.0012], [p1, f.r]] });
+    out.push({ name: "f" + i + "b", spheres: [[p1, f.r], [p2, f.r - 0.0012]] });
+  });
+  /* pouce */
+  let q0, q1, q2;
+  if (wrap && wrap.thumb !== "along" && wrap.thumb !== "back") {
+    const tt = THUMB.t + 0.008;
+    q0 = pt(THUMB.d, tt, THUMB.n);
+    const cd = wrap.cd + tt * (wrap.slope || 0), rr = wrap.r2 || wrap.r;
+    const [a, b] = wrap2([THUMB.d - cd, THUMB.n - wrap.cn], THUMB.l1, THUMB.l2, rr + THUMB.r + 0.002, rr + THUMB.r + 0.001, -1);
+    q1 = pt(cd + a[0], tt, wrap.cn + a[1]); q2 = pt(cd + b[0], tt, wrap.cn + b[1]);
+  } else {
+    /* pouce allongé : "along" le long du membre tenu, "back" en travers, de l'autre côté que les doigts */
+    const th = !wrap ? P.th : wrap.thumb === "back" ? [[-0.45, 0.80, 0.38], [-0.20, 0.92, 0.32]] : [[0.10, 0.92, 0.32], [0.30, 0.94, 0.10]];
+    q0 = pt(THUMB.d, THUMB.t, THUMB.n);
+    const v = (c) => norm(add(add(mul(d, c[0]), mul(t, c[1])), mul(n, c[2])));
+    q1 = add(q0, mul(v(th[0]), THUMB.l1)); q2 = add(q1, mul(v(th[1]), THUMB.l2));
+  }
+  out.push({ name: "tha", spheres: [[q0, THUMB.r + 0.002], [q1, THUMB.r]] });
+  out.push({ name: "thb", spheres: [[q1, THUMB.r], [q2, THUMB.r - 0.0012]] });
+  return out;
+}
+
+/* Nom de la partie du corps comprise entre deux articulations (pour l'ordre de tracé d'une saisie). */
+function limbOf(a, b) {
+  const side = a.slice(-1);
+  const key = [a.slice(0, -1), b.slice(0, -1)].sort().join("+");
+  const map = { "E+wrist": "farm", "E+S": "uarm", "A+K": "shin", "H+K": "thigh", "hand+wrist": "hand_palm", "knuck+wrist": "hand_palm" };
+  return map[key] ? map[key] + side : null;
+}
+
 function solve(spec, ctx, scene) {
   const Y = yawFrame(spec.face || 0);
   const R = rotF(Y, { pitch: spec.pitch || 0, roll: spec.roll || 0 });
@@ -80,28 +159,72 @@ function solve(spec, ctx, scene) {
     j["H" + s] = add(add(P, mul(R.u, -L.hipDrop)), mul(R.l, sg * L.hipW));
   }
 
-  const res = (t, S) => {
+  const res = (t, S, K) => {
     if (typeof t !== "function") return t;
-    try { const v = t(ctx, j, S); return v && v.every(Number.isFinite) ? v : null; } catch (e) { return null; }
+    try { const v = t(ctx, j, S, K); return v && v.every(Number.isFinite) ? v : null; } catch (e) { return null; }
   };
+  const perpTo = (v, axis) => sub(v, mul(axis, dot(v, axis)));
 
   for (const [s, sg] of [["L", 1], ["R", -1]]) {
     const a = spec["arm" + s] || {};
     const S = j["S" + s];
     let t = res(a.to, S);
-    /* saisie : la main enserre le membre de l'autre en arrivant en travers, jamais dans son axe */
-    let gr = null;
-    if (a.grip) {
-      const g = a.grip, o = ctx[g.who];
+    let frame = null, wrap = null, rel = null;
+    /* saisie : le membre de l'autre passe en travers de la paume.
+       over = côté du membre où se pose la main ; fingers = sens dans lequel partent les doigts. */
+    const g = a.grip;
+    if (g) {
+      const o = ctx[g.who];
       if (o && o[g.a] && o[g.b]) {
-        const G = mix(o[g.a], o[g.b], g.t ?? 0);
         const axis = norm(sub(o[g.b], o[g.a]));
-        let from = g.from || sub(S, G);
-        from = sub(from, mul(axis, dot(from, axis)));
-        if (len(from) < 1e-4) from = cross(axis, [0.3, 0.9, 0.1]);
-        from = norm(from);
-        t = add(G, mul(from, g.d ?? 0.07));
-        gr = { G, axis, from, r: g.r ?? 0.054, who: g.who, a: g.a, b: g.b };
+        let G = mix(o[g.a], o[g.b], g.t ?? 0);
+        const off = res(g.off, S); if (off) G = add(G, off);
+        const r = g.r ?? 0.030;
+        let over = res(g.over, S) || sub(S, G);
+        over = perpTo(over, axis);
+        if (len(over) < 1e-4) over = cross(axis, [0.3, 0.9, 0.1]);
+        over = norm(over);
+        const side = cross(axis, over);
+        const hint = res(g.fingers, S) || add(norm(sub(G, S)), mul(C.f, 0.4));
+        /* Une main reste à peu près dans le prolongement de son avant-bras. Deux libertés pour y arriver :
+           - la prise est oblique, le membre traverse la paume en biais (g.skew : biais maximal, en degrés) ;
+           - la paume peut glisser un peu autour du membre par rapport au côté demandé (g.slide, en degrés). */
+        const me = ctx[spec.name];
+        const fa0 = norm(me ? sub(me["wrist" + s], me["E" + s]) : sub(G, S));
+        const lim = rad(g.skew ?? 34), slide = g.slide ?? 35;
+        let best = null;
+        for (let th = -slide; th <= slide + 1e-6; th += 5) {
+          const ov = add(mul(over, Math.cos(rad(th))), mul(side, Math.sin(rad(th))));
+          const n1 = mul(ov, -1);
+          const tau = norm(cross(axis, n1));
+          let d1 = dot(tau, hint) >= 0 ? tau : mul(tau, -1);
+          const fa = perpTo(fa0, n1);
+          const sig = Math.max(-lim, Math.min(lim, Math.atan2(dot(fa, axis), dot(fa, d1))));
+          d1 = norm(add(mul(d1, Math.cos(sig)), mul(axis, Math.sin(sig))));
+          const bend = Math.acos(Math.max(-1, Math.min(1, dot(d1, fa0)))) * 180 / Math.PI;
+          const cost = bend + Math.abs(th) * 0.4;
+          if (!best || cost < best.cost) best = { cost, d: d1, n: n1 };
+          if (!slide) break;
+        }
+        const d = best.d, n = best.n;
+        frame = { d, n };
+        t = sub(sub(G, mul(n, r + HAND.palmT)), mul(d, HAND.palmC));
+        wrap = { cd: HAND.palmC, cn: r + HAND.palmT, r, thumb: g.thumb, axis };
+        rel = { who: g.who, part: g.part || limbOf(g.a, g.b), G };
+      }
+    }
+    /* main posée à plat sur une surface de l'autre (at = point de la surface, normal = sa normale sortante) */
+    const pr = a.press;
+    if (pr && !frame) {
+      const at = res(pr.at, S), nrm = res(pr.normal, S);
+      if (at && nrm) {
+        const n = mul(norm(nrm), -1);
+        let d = perpTo(res(pr.fingers, S) || sub(at, S), n);
+        if (len(d) < 1e-4) d = cross(n, [0.3, 0.9, 0.1]);
+        d = norm(d);
+        frame = { d, n };
+        t = sub(add(at, mul(n, -(HAND.palmT + (pr.gap ?? 0.004)))), mul(d, pr.along ?? 0.06));
+        if (pr.part) rel = { who: pr.who, part: pr.part, G: at };
       }
     }
     const given = !!t;
@@ -111,12 +234,29 @@ function solve(spec, ctx, scene) {
     const r = ik(S, t, L.upperArm, L.foreArm, res(a.poleW, S) || comb(C, [pv[0], pv[1], sg * pv[2]]));
     if (given && r.reach !== true && scene.final) warnings.push(`${scene.id}: ${spec.name}.arm${s} trop court de ${(r.reach * 100).toFixed(0)} cm`);
     j["E" + s] = r.mid; j["wrist" + s] = r.end;
-    let hd = res(a.hand, S);
-    hd = hd ? norm(hd) : norm(sub(r.end, r.mid));
-    if (gr) { hd = norm(sub(gr.G, r.end)); j["grip" + s] = gr; }
-    j["hd" + s] = hd;
-    j["hand" + s] = add(r.end, mul(hd, L.hand));
-    j["palm" + s] = add(r.end, mul(hd, 0.065));
+    let d, n;
+    if (frame) { d = frame.d; n = frame.n; } else {
+      d = res(a.hand, S); d = d ? norm(d) : norm(sub(r.end, r.mid));
+      /* paume : par défaut tournée vers l'intérieur et un peu vers le bas */
+      let ph = perpTo(res(a.palm, S) || add(mul(C.l, -sg), mul(C.u, -0.25)), d);
+      if (len(ph) < 1e-4) ph = cross(d, [0.2, 0.9, 0.3]);
+      n = norm(ph);
+    }
+    const th = s === "R" ? cross(d, n) : cross(n, d);
+    if (wrap) {
+      const ad = dot(wrap.axis, d), at = dot(wrap.axis, th);
+      if (Math.abs(at) > 0.3) { wrap.slope = ad / at; wrap.r2 = wrap.r * (1 + 1 / Math.abs(at)) / 2; }
+    }
+    /* contrôle : un poignet ne se plie pas à angle droit (a.bent : pliure voulue, clé de poignet) */
+    const bend = Math.acos(Math.max(-1, Math.min(1, dot(d, norm(sub(r.end, r.mid)))))) * 180 / Math.PI;
+    if (given && scene.final && !a.bent && bend > (a.maxBend ?? 62)) warnings.push(`${scene.id}: ${spec.name}.arm${s} poignet plié de ${bend.toFixed(0)}°`);
+    const pose = a.pose || (a.fist ? "fist" : wrap ? "grip" : a.press ? (a.press.pose || "cup") : given ? "open" : "relax");
+    j["hd" + s] = d; j["hn" + s] = n; j["ht" + s] = th;
+    j["palm" + s] = add(r.end, mul(d, 0.055));
+    j["knuck" + s] = add(r.end, mul(d, 0.095));
+    j["hand" + s] = add(r.end, mul(d, 0.10));
+    j["tip" + s] = add(r.end, mul(d, 0.17));
+    j["hp" + s] = { parts: handParts(r.end, d, n, th, pose, wrap), rel };
   }
 
   for (const [s, sg] of [["L", 1], ["R", -1]]) {
@@ -127,7 +267,7 @@ function solve(spec, ctx, scene) {
     if (kt) {
       /* genou imposé (appuis au sol) : la cuisse vise le genou, le tibia vise la cheville */
       const K = add(H, mul(norm(sub(kt, H)), L.thigh));
-      let at = typeof g.to === "function" ? g.to(ctx, j, H, K) : g.to;
+      let at = res(g.to, H, K);
       if (!at) at = add(K, [0, -L.shin, 0]);
       r = { mid: K, end: add(K, mul(norm(sub(at, K)), L.shin)) };
     } else {
@@ -139,29 +279,39 @@ function solve(spec, ctx, scene) {
       if (given && r.reach !== true && scene.final) warnings.push(`${scene.id}: ${spec.name}.leg${s} trop court de ${(r.reach * 100).toFixed(0)} cm`);
     }
     j["K" + s] = r.mid; j["A" + s] = r.end;
+    const A = r.end;
     const hz = (v) => norm([v[0], 0, v[2]]);
+    const at = (v, y) => [v[0], y, v[2]];
     if (g.foot === "tuck") {
-      /* orteils retournés (kiza) : le pied est dressé, le talon en haut, les orteils au sol vers le genou */
-      const h = hz(sub(r.mid, r.end));
-      j["toe" + s] = [r.end[0] + h[0] * 0.05, 0.035, r.end[2] + h[2] * 0.05];
-      j["heel" + s] = add(r.end, mul(h, -0.04));
+      /* orteils retournés (kiza) : le pied est dressé, talon en haut, les orteils au sol vers le genou */
+      const k = hz(sub(r.mid, A));
+      j["foot" + s] = [[add(A, mul(k, -0.035)), 0.038], [at(add(A, mul(k, 0.035)), 0.040), 0.040], [at(add(A, mul(k, 0.105)), 0.028), 0.028]];
+      j["toe" + s] = at(add(A, mul(k, 0.105)), 0.028);
       continue;
     }
-    let fd;
-    if (g.foot === "back") fd = mul(Y.f, -1);
-    else if (g.foot === "flat") fd = hz(sub(r.end, r.mid));
-    else if (Array.isArray(g.foot)) fd = norm(g.foot);
-    else fd = yawFrame((spec.face || 0) + (g.foot || 0)).f;
-    const drop = g.foot === "back" || g.foot === "flat" ? -0.045 : -0.05;
-    j["toe" + s] = add(add(r.end, mul(fd, 0.17)), [0, drop, 0]);
-    j["heel" + s] = add(add(r.end, mul(fd, -0.05)), [0, -0.045, 0]);
+    if (g.foot === "back" || g.foot === "flat") {
+      /* cou-de-pied au sol, orteils vers l'arrière (seiza, à plat ventre) */
+      const fd = g.foot === "back" ? mul(Y.f, -1) : hz(sub(A, r.mid));
+      j["foot" + s] = [[add(add(A, mul(fd, -0.04)), [0, -0.04, 0]), 0.040], [add(add(A, mul(fd, 0.07)), [0, -0.045, 0]), 0.042], [add(add(A, mul(fd, 0.17)), [0, -0.047, 0]), 0.030]];
+      j["toe" + s] = add(add(A, mul(fd, 0.17)), [0, -0.047, 0]);
+      continue;
+    }
+    const fd = Array.isArray(g.foot) ? hz(g.foot) : yawFrame((spec.face || 0) + (g.foot || 0)).f;
+    /* pied à plat : talon, avant-pied plus large, orteils décalés vers l'intérieur (gros orteil) */
+    const inner = mul(cross([0, 1, 0], fd), -sg);
+    j["foot" + s] = [
+      [at(add(A, mul(fd, -0.050)), 0.040), 0.040],
+      [at(add(add(A, mul(fd, 0.105)), mul(inner, 0.008)), 0.038), 0.047],
+      [at(add(add(A, mul(fd, 0.185)), mul(inner, 0.016)), 0.032), 0.032]
+    ];
+    j["toe" + s] = at(add(A, mul(fd, 0.185)), 0.032);
   }
   return j;
 }
 
 function partsOf(j, spec) {
   const out = [];
-  const P = (name, spheres, o = {}) => out.push({ name, spheres, fig: spec.name, hatch: !!o.hatch, bias: o.bias || 0, kind: o.kind || "body", grip: o.grip || null, over: o.over || null });
+  const P = (name, spheres, o = {}) => out.push({ name, spheres, fig: spec.name, hatch: !!o.hatch, bias: o.bias || 0, kind: o.kind || "body", over: o.over || null, fine: !!o.fine, rel: o.rel || null, tone: o.tone || null });
   const hk = !!spec.hakama;
   P("head", [
     [add(j.Hc, mul(j.Hf.u, 0.02)), 0.10],
@@ -173,19 +323,19 @@ function partsOf(j, spec) {
   P("chest", [[j.SL, 0.07], [j.SR, 0.07], [add(j.N, comb(j.C, [0.02, -0.13, 0])), 0.135], [j.W, 0.125]]);
   P("belly", [[j.W, 0.125], [j.HL, 0.10], [j.HR, 0.10], [j.P, 0.125]], { hatch: hk });
   for (const s of ["L", "R"]) {
-    P("uarm" + s, [[j["S" + s], 0.058], [j["E" + s], 0.047]]);
-    P("farm" + s, [[j["E" + s], 0.047], [j["wrist" + s], 0.036]]);
-    const gr = j["grip" + s];
-    if (gr) P("hand" + s, [[add(j["wrist" + s], mul(j["hd" + s], 0.012)), 0.04], [gr.G, gr.r]], { bias: 0.03, grip: gr });
-    else if ((spec["arm" + s] || {}).fist) P("hand" + s, [[add(j["wrist" + s], mul(j["hd" + s], 0.03)), 0.042], [add(j["wrist" + s], mul(j["hd" + s], 0.055)), 0.05]], { bias: 0.03 });
-    else P("hand" + s, [[add(j["wrist" + s], mul(j["hd" + s], 0.03)), 0.04], [add(j["wrist" + s], mul(j["hd" + s], 0.095)), 0.036]], { bias: 0.03 });
+    /* les bras et les mains de tori sont grisés : dans une saisie on voit tout de suite à qui est la main */
+    const tone = hk ? TONE : null;
+    P("uarm" + s, [[j["S" + s], 0.056], [j["E" + s], 0.044]], { tone });
+    P("farm" + s, [[j["E" + s], 0.044], [j["wrist" + s], 0.030]], { tone });
+    const hp = j["hp" + s];
+    for (const part of hp.parts) P("hand_" + part.name + s, part.spheres, { fine: true, rel: hp.rel, bias: part.name === "palm" ? 0 : 0.002, tone });
     if (!hk) {
       P("thigh" + s, [[j["H" + s], 0.088], [j["K" + s], 0.062]]);
       P("shin" + s, [[j["K" + s], 0.062], [j["A" + s], 0.045]]);
     }
     /* pied de tori : debout, il dépasse du bas de sa jambe de hakama ; à genoux, il garde sa vraie profondeur */
     const kneeling = ["tuck", "back", "flat"].includes((spec["leg" + s] || {}).foot);
-    P("foot" + s, [[j["heel" + s], 0.04], [j["toe" + s], 0.034]], { bias: hk && kneeling ? 0.02 : -0.01, over: hk && !kneeling ? "hakama" + s : null });
+    P("foot" + s, j["foot" + s], { bias: hk && kneeling ? 0.02 : -0.01, over: hk && !kneeling ? "hakama" + s : null });
   }
   if (hk) {
     /* hakama : une jambe large par côté, pour que la garde (quel pied est devant) reste lisible */
@@ -311,60 +461,34 @@ function fib(n) {
 const SPHERE = fib(260);
 
 const PENCIL = "#4d4d4d";
+const TONE = "#d6d6d6";
 const FAR = "#8e8e8e";
 
-/* Les doigts d'une main qui saisit : trois traits qui font le tour du membre tenu. */
-function fingers(g, cam, far) {
-  const side = cross(g.axis, g.from);
-  const cf = dot(g.from, cam.c), cs = dot(side, cam.c);
-  if (Math.hypot(cf, cs) < 0.35) return "";
-  const mid = Math.atan2(cs, cf);
-  let d = "";
-  for (const k of [-0.021, 0, 0.021]) {
-    const rr = Math.sqrt(g.r * g.r - k * k) * 0.97;
-    const pts = [];
-    for (let i = -4; i <= 4; i++) {
-      const a = mid + i * 0.26;
-      const n = add(mul(g.from, Math.cos(a)), mul(side, Math.sin(a)));
-      pts.push(proj(cam, add(add(g.G, mul(g.axis, k)), mul(n, rr))));
-    }
-    d += "M" + pts.map((p) => f1(p[0]) + " " + f1(p[1])).join("L");
-  }
-  return `<path d="${d}" fill="none" stroke="${far ? FAR : PENCIL}" stroke-width="1.1" stroke-opacity=".8"/>`;
-}
 const ACCENT = "#2c6a43";
+const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
-function renderScene(scene, opts = {}) {
-  const cam = camera(opts.az ?? scene.cam?.az ?? 25, opts.el ?? scene.cam?.el ?? 12);
-  const rnd = rng(scene.seed || 7);
-  scene.final = false;
-  let ctx = {};
-  for (let pass = 0; pass < 6; pass++) {
-    scene.final = pass === 5;
-    const next = {};
-    for (const spec of scene.figs) next[spec.name] = solve(spec, ctx, scene);
-    ctx = next;
-  }
-
+/* Projette les parties des personnages et les trie de l'arrière vers l'avant.
+   opt.near / opt.within : ne garder que ce qui est proche d'un point (pour le gros plan). */
+function layout(scene, ctx, cam, opt = {}) {
   const items = [];
   const bounds = [Infinity, Infinity, -Infinity, -Infinity];
   const grow = (pts) => { for (const p of pts) { bounds[0] = Math.min(bounds[0], p[0]); bounds[1] = Math.min(bounds[1], p[1]); bounds[2] = Math.max(bounds[2], p[0]); bounds[3] = Math.max(bounds[3], p[1]); } };
-
   let shadows = "";
   for (const spec of scene.figs) {
     const j = ctx[spec.name];
     const ps = partsOf(j, spec);
     const ground = [];
     for (const part of ps) {
+      if (opt.near && !part.spheres.some(([c, r]) => len(sub(c, opt.near)) < opt.within + r)) continue;
       const pts = [];
       let depth = 0;
       for (const [c, r] of part.spheres) {
-        pts.push(...circlePts(proj(cam, c), r * S));
+        pts.push(...circlePts(proj(cam, c), r * S, part.fine ? 10 : 14));
         depth += dot(c, cam.c) / part.spheres.length;
-        if (part.name !== "head" && part.name !== "neck") {
+        if (!opt.near && !part.fine && part.name !== "head" && part.name !== "neck") {
           const g = proj(cam, [c[0], 0, c[2]]);
           const rr = (r + 0.03) * S;
-          for (let i = 0; i < 10; i++) { const a = i * 0.628; ground.push([g[0] + rr * Math.cos(a), g[1] + rr * Math.sin(a) * Math.abs(cam.c[1]) * 1.0 + 0]); }
+          for (let i = 0; i < 10; i++) { const a = i * 0.628; ground.push([g[0] + rr * Math.cos(a), g[1] + rr * Math.sin(a) * Math.abs(cam.c[1])]); }
         }
       }
       const poly = hull(pts);
@@ -376,32 +500,31 @@ function renderScene(scene, opts = {}) {
       /* scene.strong : membres à garder en trait plein même du côté éloigné, ex. ["T.armL"] */
       const kept = (isArm && scene.strongArms) || (scene.strong || []).includes(spec.name + "." + (isArm ? "arm" : "leg") + sideOf);
       const far = !kept && (isArm || isLeg) && dot(j[root + sideOf], cam.c) < dot(j[root + other], cam.c) - (isArm ? 0.07 : 0.05);
-      items.push({ depth: depth + part.bias, poly, part, far });
+      items.push({ depth: depth + part.bias, raw: depth, poly, part, far });
     }
     /* cheveux : calotte arrière-haute de la tête, côté visible */
-    const hairDir = norm(comb(j.Hf, [-0.5, 0.87, 0]));
-    const hc = add(j.Hc, mul(j.Hf.u, 0.005));
-    const hp = [];
-    for (const n of SPHERE) if (dot(n, hairDir) > 0.1 && dot(n, cam.c) > 0.0) hp.push(proj(cam, add(hc, mul(n, 0.108))));
-    if (hp.length > 6) {
-      const head = items.filter((it) => it.part.fig === spec.name && it.part.name === "head").pop();
-      items.push({ depth: head.depth + 0.002, poly: hull(hp), hair: true, part: { fig: spec.name, name: "hair" } });
+    const head = items.filter((it) => it.part.fig === spec.name && it.part.name === "head").pop();
+    if (head) {
+      const hairDir = norm(comb(j.Hf, [-0.5, 0.87, 0]));
+      const hc = add(j.Hc, mul(j.Hf.u, 0.005));
+      const hp = [];
+      for (const n of SPHERE) if (dot(n, hairDir) > 0.1 && dot(n, cam.c) > 0.0) hp.push(proj(cam, add(hc, mul(n, 0.108))));
+      if (hp.length > 6) items.push({ depth: head.depth + 0.002, poly: hull(hp), hair: true, part: { fig: spec.name, name: "hair" } });
     }
-    const sh = hull(ground);
-    grow(sh);
-    shadows += `<path d="${closedPath(resample(sh, 14))}" fill="#ececec"/>`;
+    if (!opt.near) {
+      const sh = hull(ground);
+      grow(sh);
+      shadows += `<path d="${closedPath(resample(sh, 14))}" fill="#ececec"/>`;
+    }
   }
-
   const bias = scene.bias || {};
   for (const it of items) { const k = it.part.fig + "." + it.part.name; if (bias[k]) it.depth += bias[k]; }
-  /* une main qui saisit passe toujours devant le membre qu'elle tient */
-  const LIMB = { "E+wrist": "farm", "E+S": "uarm", "A+K": "shin", "H+K": "thigh", "hand+wrist": "hand" };
+  /* une main qui saisit : chacune de ses parties passe devant ou derrière le membre tenu selon sa vraie position */
   for (const it of items) {
-    const g = it.part.grip;
-    if (!g) continue;
-    const limb = LIMB[[g.a.slice(0, -1), g.b.slice(0, -1)].sort().join("+")];
-    const held = limb && items.find((x) => x.part.fig === g.who && x.part.name === limb + g.a.slice(-1));
-    if (held) it.depth = Math.max(it.depth, held.depth + 0.004);
+    const rl = it.part.rel;
+    if (!rl) continue;
+    const held = items.find((x) => x.part.fig === rl.who && x.part.name === rl.part);
+    if (held) it.depth = held.depth + (it.raw - dot(rl.G, cam.c)) + it.part.bias;
   }
   for (const it of items) {
     if (!it.part.over) continue;
@@ -409,18 +532,61 @@ function renderScene(scene, opts = {}) {
     if (base) it.depth = Math.max(it.depth, base.depth + 0.004);
   }
   items.sort((a, b) => a.depth - b.depth);
+  return { items, shadows, bounds, grow };
+}
 
+/* Trace les parties au crayon. k : facteur sur l'épaisseur des traits (le gros plan est agrandi ensuite). */
+function paint(items, rnd, scene, k = 1) {
   let body = "";
   for (const it of items) {
-    const base = resample(it.poly, 7);
     if (it.hair) {
-      body += `<path d="${closedPath(jitter(base, rnd, 0.5))}" fill="#7d7d7d" stroke="${PENCIL}" stroke-width="1"/>`;
+      body += `<path d="${closedPath(jitter(resample(it.poly, 7), rnd, 0.5))}" fill="#7d7d7d" stroke="${PENCIL}" stroke-width="${f2(k)}"/>`;
       continue;
     }
-    body += `<path d="${closedPath(jitter(base, rnd, 0.7))}" fill="#fff" stroke="${it.far ? FAR : PENCIL}" stroke-width="${it.far ? 1.5 : 1.9}" stroke-opacity=".9"/>`;
-    if (it.part.hatch) body += `<path d="${hatchLines(it.poly, rnd, 5.5, scene.flip ? Math.PI - 0.9 : 0.9)}" fill="none" stroke="#7a7a7a" stroke-width="1" stroke-opacity=".75"/>`;
-    if (!it.far) body += `<path d="${closedPath(jitter(resample(it.poly, 11), rnd, 1.1))}" fill="none" stroke="${PENCIL}" stroke-width="1" stroke-opacity=".4"/>`;
-    if (it.part.grip) body += fingers(it.part.grip, cam, it.far);
+    const fine = it.part.fine;
+    const base = resample(it.poly, fine ? 2.4 : 7);
+    const sw = (fine ? 1.1 : it.far ? 1.5 : 1.9) * k;
+    body += `<path d="${closedPath(jitter(base, rnd, fine ? 0.12 : 0.7))}" fill="${it.part.tone || "#fff"}" stroke="${it.far ? FAR : PENCIL}" stroke-width="${f2(sw)}" stroke-opacity=".9"/>`;
+    if (it.part.hatch) body += `<path d="${hatchLines(it.poly, rnd, 5.5, scene.flip ? Math.PI - 0.9 : 0.9)}" fill="none" stroke="#7a7a7a" stroke-width="${f2(k)}" stroke-opacity=".75"/>`;
+    if (!it.far && !fine) body += `<path d="${closedPath(jitter(resample(it.poly, 11), rnd, 1.1))}" fill="none" stroke="${PENCIL}" stroke-width="${f2(k)}" stroke-opacity=".4"/>`;
+  }
+  return body;
+}
+
+function renderScene(scene, opts = {}) {
+  const az = opts.az ?? scene.cam?.az ?? 25, el = opts.el ?? scene.cam?.el ?? 12;
+  const cam = camera(az, el);
+  const rnd = rng(scene.seed || 7);
+  scene.final = false;
+  let ctx = {};
+  for (let pass = 0; pass < 6; pass++) {
+    scene.final = pass === 5;
+    const next = {};
+    for (const spec of scene.figs) next[spec.name] = solve(spec, ctx, scene);
+    ctx = next;
+  }
+
+  const { items, shadows, bounds, grow } = layout(scene, ctx, cam);
+  const body = paint(items, rnd, scene);
+
+  /* Pas de tori : scene.steps = [{ who, side, from: [x, z] }] trace l'ancienne place du pied et une flèche au sol. */
+  let floor = "";
+  for (const st of scene.steps || []) {
+    const sph = ctx[st.who]["foot" + st.side];
+    const dlt = [st.from[0] - sph[1][0][0], 0, st.from[1] - sph[1][0][2]];
+    const pts = [];
+    for (const [c, r] of sph) pts.push(...circlePts(proj(cam, [c[0] + dlt[0], Math.min(c[1], 0.04), c[2] + dlt[2]]), r * S, 12));
+    const poly = hull(pts);
+    grow(poly);
+    floor += `<path d="${closedPath(resample(poly, 5))}" fill="#fff" stroke="${ACCENT}" stroke-width="1.7" stroke-dasharray="4 3"/>`;
+    const a = proj(cam, [sph[2][0][0] + dlt[0], 0.02, sph[2][0][2] + dlt[2]]), b = proj(cam, [sph[0][0][0], 0.02, sph[0][0][2]]);
+    const dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / dl, uy = (b[1] - a[1]) / dl;
+    const e = [b[0] - ux * 6, b[1] - uy * 6], q = [a[0] + ux * 4, a[1] + uy * 4];
+    if (dl > 22) {
+      const ang = Math.atan2(uy, ux);
+      const hx = (t) => `${f1(e[0] - 11 * Math.cos(ang + t))} ${f1(e[1] - 11 * Math.sin(ang + t))}`;
+      floor += `<path d="M${f1(q[0])} ${f1(q[1])}L${f1(e[0])} ${f1(e[1])}M${hx(0.5)}L${f1(e[0])} ${f1(e[1])}L${hx(-0.5)}" fill="none" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
   }
 
   let arrows = "";
@@ -438,6 +604,56 @@ function renderScene(scene, opts = {}) {
     arrows += `<path d="M${hx(0.45)}L${f1(e[0])} ${f1(e[1])}L${hx(-0.45)}" fill="none" stroke="${ACCENT}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
+  /* Gros plan sur les mains : scene.zoom = { at, r (rayon montré, en m), k (agrandissement), corner, shift, az, el } */
+  let loupe = "";
+  /* ce que la loupe ne doit pas recouvrir : le contour de toutes les parties, et les flèches */
+  const obstacles = [];
+  for (const it of items) obstacles.push(...resample(it.poly, 9));
+  for (const ar of scene.arrows || []) {
+    const pts = (typeof ar === "function" ? ar(ctx) : ar).map((p) => proj(cam, p));
+    for (let i = 0; i + 1 < pts.length; i++) for (let t = 0; t <= 1; t += 0.125) obstacles.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]);
+  }
+  const zooms = opts.noZoom || !scene.zoom ? [] : Array.isArray(scene.zoom) ? scene.zoom : [scene.zoom];
+  zooms.forEach((z, zi) => {
+    const F = typeof z.at === "function" ? z.at(ctx) : z.at;
+    const cam2 = z.az !== undefined || z.el !== undefined ? camera(z.az ?? az, z.el ?? el) : cam;
+    const rw = z.r ?? 0.14, k = z.k ?? 2.3, Rp = rw * S * k, r0 = rw * S;
+    const lay = layout(scene, ctx, cam2, { near: F, within: rw + 0.06 });
+    const body2 = paint(lay.items, rng(23), scene, 0.62);
+    const c2 = proj(cam2, F), f = proj(cam, F);
+    let cx, cy;
+    if (z.corner) {
+      cx = z.corner.includes("r") ? bounds[2] - Rp * 0.5 : bounds[0] + Rp * 0.5;
+      cy = z.corner.includes("b") ? bounds[3] - Rp * 0.5 : bounds[1] + Rp * 0.5;
+    } else {
+      /* place libre : la loupe ne doit rien cacher du dessin ; on agrandit la feuille le moins possible
+         et on reste près de ce qu'elle montre */
+      const [bx0, by0, bx1, by1] = bounds;
+      const size0 = Math.max(bx1 - bx0, by1 - by0);
+      let best = null;
+      for (let gy = by0 - Rp; gy <= by1 + Rp + 1; gy += 10) for (let gx = bx0 - Rp; gx <= bx1 + Rp + 1; gx += 10) {
+        const df = Math.hypot(gx - f[0], gy - f[1]);
+        if (df < Rp + r0 + 10) continue;
+        let hit = 0;
+        for (const q of obstacles) if (Math.hypot(q[0] - gx, q[1] - gy) < Rp + 7) hit++;
+        const size = Math.max(Math.max(bx1, gx + Rp) - Math.min(bx0, gx - Rp), Math.max(by1, gy + Rp) - Math.min(by0, gy - Rp));
+        const cost = hit * 60 + (size - size0) * 2.2 + df * 0.25 + (gy > f[1] ? 30 : 0);
+        if (!best || cost < best.cost) best = { cost, gx, gy };
+      }
+      cx = best.gx; cy = best.gy;
+    }
+    if (z.shift) { cx += z.shift[0]; cy += z.shift[1]; }
+    obstacles.push(...circlePts([cx, cy], Rp, 28), [cx, cy]);
+    grow([[cx - Rp - 4, cy - Rp - 4], [cx + Rp + 4, cy + Rp + 4]]);
+    const dx = cx - f[0], dy = cy - f[1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+    const id = `z-${scene.id || "x"}-${Math.round(az)}-${Math.round(el)}-${zi}`.replace(/[^\w-]/g, "_");
+    loupe += `<circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="${f1(r0)}" fill="none" stroke="${PENCIL}" stroke-width="1.5" stroke-dasharray="5 4"/>`
+      + (dl > r0 + Rp ? `<path d="M${f1(f[0] + ux * r0)} ${f1(f[1] + uy * r0)}L${f1(cx - ux * Rp)} ${f1(cy - uy * Rp)}" stroke="${PENCIL}" stroke-width="1.5" stroke-dasharray="5 4"/>` : "")
+      + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(Rp)}" fill="#fff" stroke="${PENCIL}" stroke-width="2.6"/>`
+      + `<clipPath id="${id}"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(Rp - 1.3)}"/></clipPath>`
+      + `<g clip-path="url(#${id})" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(${f1(cx)} ${f1(cy)}) scale(${k}) translate(${f1(-c2[0])} ${f1(-c2[1])})">${body2}</g></g>`;
+  });
+
   const pad = 16;
   let [x0, y0, x1, y1] = bounds;
   x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
@@ -445,11 +661,26 @@ function renderScene(scene, opts = {}) {
   let w = x1 - x0, hgt = y1 - y0;
   if (w / hgt < ratio) { const nw = hgt * ratio; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ratio; y0 -= (nh - hgt) / 2; hgt = nh; }
   /* scene.flip : le dessin est retourné comme dans un miroir, ce qui montre l'autre côté du corps */
-  let drawing = `${shadows}<g stroke-linejoin="round" stroke-linecap="round">${body}</g>${arrows}`;
+  let drawing = `${shadows}${floor}<g stroke-linejoin="round" stroke-linecap="round">${body}</g>${arrows}${loupe}`;
   if (scene.flip) { drawing = `<g transform="scale(-1 1)">${drawing}</g>`; x0 = -(x0 + w); }
   const vb = [x0, y0, w, hgt].map((v) => Math.round(v)).join(" ");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img"><rect x="${Math.round(x0)}" y="${Math.round(y0)}" width="${Math.round(w)}" height="${Math.round(hgt)}" fill="#fff"/>${drawing}</svg>`;
   return { svg, ctx };
 }
 
-module.exports = { renderScene, yawFrame, add, sub, mul, norm, mix, len, dot, cross, warnings, L };
+/* Contrôle : seulement le gros plan, vu de n'importe où (sert à vérifier une saisie sous plusieurs angles). */
+function renderCloseup(scene, at, rw, az, el, px = 420) {
+  const cam = camera(az, el);
+  scene.final = false;
+  let ctx = {};
+  for (let pass = 0; pass < 6; pass++) { const next = {}; for (const spec of scene.figs) next[spec.name] = solve(spec, ctx, scene); ctx = next; }
+  const F = typeof at === "function" ? at(ctx) : at;
+  const lay = layout(scene, ctx, cam, { near: F, within: rw + 0.06 });
+  const k = px / (2 * rw * S);
+  const body = paint(lay.items, rng(23), scene, 1.2 / k);
+  const c = proj(cam, F);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}"><rect width="${px}" height="${px}" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" transform="translate(${px / 2} ${px / 2}) scale(${f2(k)}) translate(${f1(-c[0])} ${f1(-c[1])})">${body}</g></svg>`;
+}
+
+module.exports = { renderScene, renderCloseup, yawFrame, add, sub, mul, norm, mix, len, dot, cross, warnings, L,
+  draw: { hull, circlePts, closedPath, resample, jitter, rng, f1, PENCIL, FAR, ACCENT, TONE } };

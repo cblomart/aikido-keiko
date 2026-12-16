@@ -87,33 +87,27 @@ function kiza(p, lead, o = {}) {
 /* Un genou au sol, l'autre levé : pied `up` posé à plat devant. */
 const kneeUp = (p, up, o = {}) => kiza(p, up, { up: true, ...o });
 
-/* Cible : la main vient saisir (ou se poser sur) le point p, poignet en retrait de d. */
+/* Cible : le poignet vient près du point p, en retrait de d (main simplement approchée). */
 const grab = (pf, d = 0.07) => (c, j, S) => { const p = pf(c); return add(p, mul(norm(sub(S, p)), d)); };
 
 /* Saisie : la main enserre le membre de `who` entre les articulations a et b
-   (t = 0 : en a ; pour un poignet, a = le poignet et b = le coude, t vers 0,17).
-   La main arrive en travers du membre ; `from` impose le côté d'où elle vient. */
-const grip = (who, a, b, t = 0.17, o = {}) => {
-  const { pole, ...g } = o;
-  return { grip: { who, a, b, t, ...g }, ...(pole ? { pole } : {}) };
+   (t = 0 : en a ; pour un poignet, a = le poignet et b = le coude, t vers 0,15).
+   o.over    : côté du membre où se pose la main (par défaut, du côté de l'épaule qui saisit) ;
+   o.fingers : sens dans lequel partent les doigts ; o.r : rayon du membre à cet endroit ;
+   o.thumb = "along" : pouce allongé le long du membre au lieu de l'entourer. */
+const grip = (who, a, b, t = 0.15, o = {}) => {
+  const { pole, poleW, ...g } = o;
+  return { grip: { who, a, b, t, ...g }, ...(pole ? { pole } : {}), ...(poleW ? { poleW } : {}) };
 };
 
-/* Main posée à plat sur la main de l'autre (elle la recouvre, du côté d'où vient le bras). */
-const cover = (who, side, o = {}) => {
-  const normal = (c, S) => {
-    const h = c[who], hd = h["hd" + side];
-    let v = o.from || sub(S, add(h["wrist" + side], mul(hd, 0.06)));
-    v = sub(v, mul(hd, dot(v, hd)));
-    return norm(v);
-  };
-  return {
-    to: (c, j, S) => add(add(c[who]["wrist" + side], mul(normal(c, S), o.off ?? 0.05)), mul(c[who]["hd" + side], o.along ?? -0.01)),
-    hand: (c) => c[who]["hd" + side],
-    ...(o.pole ? { pole: o.pole } : {})
-  };
+/* Main posée à plat sur l'autre : at = point de la surface, normal = normale sortante de cette surface,
+   o.fingers = direction des doigts, o.part = partie du corps touchée (pour l'ordre de tracé). */
+const press = (who, at, normal, o = {}) => {
+  const { pole, poleW, ...g } = o;
+  return { press: { who, at, normal, ...g }, ...(pole ? { pole } : {}), ...(poleW ? { poleW } : {}) };
 };
 
 /* Point entre deux articulations d'un personnage. */
 const between = (who, a, b, t) => (c) => mix(c[who][a], c[who][b], t);
 
-module.exports = { person, hanmi, shizen, seiza, kiza, kneeUp, grab, grip, cover, between };
+module.exports = { person, hanmi, shizen, seiza, kiza, kneeUp, grab, grip, press, between };

@@ -361,14 +361,19 @@ function renderDrawList() {
   });
 }
 
+function walkOf(move) {
+  return (typeof WALK !== "undefined" && WALK[move.section.id + "." + move.attack.key + "." + move.tech.key]) || null;
+}
+
 function slotsOf(move) {
   const tech = PICS.same[move.tech.key] || move.tech.key;
   const sec = move.section.id;
   const pic = (role, id) => ({ role, id, src: id ? "img/" + id + ".svg" : null, alt: id ? DRAWINGS[id] : "" });
-  const slots = [
-    pic("Attaque", (PICS.attack[sec] || {})[move.attack.key]),
-    pic("Prise", (PICS.prise[sec] || {})[tech])
-  ];
+  const slots = [pic("Attaque", (PICS.attack[sec] || {})[move.attack.key])];
+  /* les pieds : schéma des pas vu du dessus, quand le déplacement en a un */
+  const walk = walkOf(move);
+  if (walk && walk.pic) slots.push({ role: "Pieds", id: walk.pic, src: "img/" + walk.pic + ".svg", alt: STEPS[walk.pic] + ". Ici : " + walk.text.charAt(0).toLowerCase() + walk.text.slice(1) });
+  slots.push(pic("Prise", (PICS.prise[sec] || {})[tech]));
   if (PICS.finale[tech]) slots.push(pic("Finale", PICS.finale[tech]));
   return slots;
 }
@@ -462,6 +467,8 @@ function renderTips(move) {
   panel.textContent = "";
   if (!state.tips) return;
   const tech = (POINTS.tech[move.tech.key] || []).concat(POINTS.extra[move.tech.key] || []);
+  const walk = walkOf(move);
+  if (walk) panel.append(tipGroup("Déplacement (les pieds)", [walk.text]));
   panel.append(
     tipGroup(move.tech.name, tech),
     tipGroup(move.attack.name, POINTS.attack[move.attack.key] || []),

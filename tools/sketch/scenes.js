@@ -88,7 +88,7 @@ scene("att-morote", "Morote-dori (katate ryôte-dori) : même placement que kata
   const same = { fingers: DOWN, pole: [0, -1, 0], slide: 30, skew: 50 };
   U.armR = grip("T", "wristL", "EL", 0.42, { ...same, over: [0.3, 0.8, 0.95], pole: [0, -1, -0.25], skew: 58 });
   U.armL = grip("T", "wristL", "EL", 0.08, { ...same, over: [0, 0.45, 1] });
-  return { figs: [T, U], cam: { az: 25, el: 48 } };
+  return { figs: [T, U], cam: { az: 210, el: 50 } };
 });
 
 /* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge

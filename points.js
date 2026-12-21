@@ -59,7 +59,7 @@ const POINTS = {
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : même début que katate-dori, mais un peu plus haut sur l'avant-bras ; l'autre main prend ensuite juste en dessous de la première. Les deux mains du même côté, l'une derrière l'autre dans la longueur de l'avant-bras, toutes les deux le long de l'extérieur de l'avant-bras, comme la main de katate-dori : paume dehors, pouce par-dessus.",
+      "La saisie : la première main (sa gauche sur ton bras gauche) prend ton avant-bras un peu plus haut que le poignet ; l'autre prend ensuite juste en dessous, au poignet. Les deux mains sur l'extérieur de ton avant-bras, dans sa longueur.",
       "Construction : celui qui saisit se place de biais, comme pour katate-dori, à l'extérieur du bras saisi. Le triangle est formé, on n'est pas de face : c'est ce qui le protège d'une frappe.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",

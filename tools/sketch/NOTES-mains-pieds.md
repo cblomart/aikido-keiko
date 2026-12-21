@@ -178,3 +178,6 @@ traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bra
 - Plus de loupe sur les mains.
 - Morote-dori, précision du 21/12 : on part en katate-dori puis on attrape avec l'autre main, toujours
   en triangle (on ne reste pas de face) ; la deuxième main saisit du même côté que la première.
+- Morote-dori, correction du 21/12 au soir : vu par uke, même début que katate mais saisie un peu plus
+  haut ; uke se décale de la ligne (triangle), puis l'autre main prend juste en dessous de la première.
+  Donc main de katate-dori plus haut sur l'avant-bras, deuxième main au poignet, uke à l'extérieur.

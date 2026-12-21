@@ -10,7 +10,7 @@
 const DRAWINGS = {
   "att-katate": "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche, tourné vers son centre. Ton épaule, la saisie et son épaule font un triangle. Ta main est ouverte devant ton centre ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus",
   "att-ryote": "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus",
-  "att-morote": "Morote-dori (katate ryôte-dori) : on part en katate-dori, toi sorti de la ligne, en triangle, pas de face. Uke tient ton poignet, puis son autre main vient prendre le même avant-bras, un peu plus haut, du même côté que la première",
+  "att-morote": "Morote-dori (katate ryôte-dori) : même début que katate-dori, mais uke saisit un peu plus haut sur ton avant-bras. Il se décale de la ligne, à l'extérieur de ton bras : le triangle est formé, vous n'êtes pas de face. Son autre main prend alors ton poignet, juste en dessous de la première",
   "att-shomen": "Shômen uchi : uke avance le pied droit et coupe de haut en bas, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit, doigts serrés. Tes deux mains montent déjà, ouvertes",
   "att-yokomen": "Yokomen uchi : uke avance et coupe en diagonale vers ta tempe, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage",
   "att-tsuki": "Chûdan tsuki : uke avance en fente et frappe du poing au ventre, poing fermé, l'autre poing à la hanche",

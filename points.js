@@ -59,8 +59,8 @@ const POINTS = {
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : la première main (sa gauche sur ton bras gauche) prend ton avant-bras un peu plus haut que le poignet ; l'autre prend ensuite juste en dessous, au poignet. Les deux mains sur l'extérieur de ton avant-bras, dans sa longueur.",
-      "Construction : celui qui saisit se place de biais, comme pour katate-dori, à l'extérieur du bras saisi. Le triangle est formé, on n'est pas de face : c'est ce qui le protège d'une frappe.",
+      "La saisie : uke tient ton avant-bras devant son ventre, coudes bas : une main au poignet, l'autre juste au-dessus, vers le coude. Les deux mains viennent par l'extérieur, chacune du côté de son épaule : ses bras ne se croisent pas.",
+      "Construction : uke se place de biais, à l'extérieur du bras saisi, presque perpendiculaire à toi. Le triangle est formé, on n'est pas de face : c'est ce qui le protège d'une frappe.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",
       "La main saisie reste devant toi, doigts ouverts."

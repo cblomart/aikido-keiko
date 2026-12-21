@@ -77,7 +77,7 @@ scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sort
 scene("att-morote", "Morote-dori (katate ryôte-dori) : même début que katate-dori, mais uke saisit un peu plus haut sur ton avant-bras. Il se décale de la ligne, à l'extérieur de ton bras : le triangle est formé, vous n'êtes pas de face. Son autre main prend alors ton poignet, juste en dessous de la première", () => {
   const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 28 } }), "L", { len: 0.50, turn: 12 });
   /* le bras saisi pointe vers uke, qui s'est décalé à l'extérieur : la saisie se fait dans son axe */
-  T.armL = offer(T.b(0.50, 0.30, 1.12), [-0.966, -0.05, 0.259]);
+  T.armL = offer(T.b(0.50, 0.30, 1.12), [-0.966, -0.05, 0.259], { pose: "open" });
   const U = hanmi(person("U", 0.115, 0.545, 27, { y: 0.89, lean: 10 }), "R", { len: 0.54, turn: 6 });
   /* les mains viennent par-dessus, depuis l'extérieur : paume sur le dessus de l'avant-bras, doigts qui
      l'enveloppent vers l'intérieur, pouce dessous ; le poignet d'uke reste dans l'axe de son avant-bras */

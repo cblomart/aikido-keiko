@@ -97,6 +97,7 @@ function handParts(W, d, n, t, pose, wrap) {
   const P = POSES[pose] || POSES.open;
   const out = [];
   out.push({ name: "palm", spheres: [[pt(0.012, 0.024, 0), 0.013], [pt(0.012, -0.024, 0), 0.013], [pt(0.090, 0.034, 0), 0.013], [pt(0.081, -0.034, 0), 0.012], [pt(0.048, 0.036, 0.004), 0.015]] });
+  const near = [], far = [];
   FING.forEach((f, i) => {
     let p0 = pt(f.d, f.t, 0), p1, p2;
     if (wrap) {
@@ -109,9 +110,13 @@ function handParts(W, d, n, t, pose, wrap) {
       p1 = add(p0, mul(add(mul(df, Math.cos(c1)), mul(n, Math.sin(c1))), f.len * 0.52));
       p2 = add(p1, mul(add(mul(df, Math.cos(c2)), mul(n, Math.sin(c2))), f.len * 0.48));
     }
+    if (wrap) { near.push([p0, f.r + 0.0012], [p1, f.r]); far.push([p1, f.r], [p2, f.r - 0.0012]); return; }
     out.push({ name: "f" + i + "a", spheres: [[p0, f.r + 0.0012], [p1, f.r]] });
     out.push({ name: "f" + i + "b", spheres: [[p1, f.r], [p2, f.r - 0.0012]] });
   });
+  /* main qui saisit : les quatre doigts serrés forment un seul bloc (deux rangées de phalanges). Dessinés
+     un à un, à cette échelle, ils se mêlent à ceux de l'autre main et on ne lit plus rien. */
+  if (wrap) { out.push({ name: "fa", spheres: near }); out.push({ name: "fb", spheres: far }); }
   /* pouce */
   let q0, q1, q2;
   if (wrap && wrap.thumb !== "along" && wrap.thumb !== "back") {

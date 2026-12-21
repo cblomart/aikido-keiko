@@ -176,3 +176,5 @@ traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bra
 - Shômen, yokomen : le bras d'uke ne part pas en arrière, le poignet n'est pas cassé : main-sabre.
 - Familles : katate-dori → katate, ryôte, morote, shômen ; ai-hanmi katate-dori → yokomen.
 - Plus de loupe sur les mains.
+- Morote-dori, précision du 21/12 : on part en katate-dori puis on attrape avec l'autre main, toujours
+  en triangle (on ne reste pas de face) ; la deuxième main saisit du même côté que la première.

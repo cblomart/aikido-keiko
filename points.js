@@ -59,8 +59,8 @@ const POINTS = {
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : une main d'uke tient ton poignet (celle de katate-dori), l'autre prend ton avant-bras plus haut, par l'extérieur.",
-      "Construction : ton bras est présenté devant toi comme pour un shômen ; une fois sa main arrêtée, uke saisit le poignet puis le bras.",
+      "La saisie : une main d'uke tient ton poignet (celle de katate-dori), l'autre vient prendre le même avant-bras, un peu plus haut, du même côté que la première.",
+      "Construction : on part en katate-dori, puis uke saisit avec l'autre main. Toujours le triangle, pour éviter une frappe : on ne reste pas de face.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",
       "La main saisie reste devant toi, doigts ouverts."

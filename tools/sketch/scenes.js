@@ -70,17 +70,18 @@ scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sort
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Le bras de tori est présenté comme pour un shômen : tranchant de la main devant lui, à hauteur de
-   poitrine. Uke est un peu à l'extérieur de ce bras : sa main droite (celle de katate-dori) tient le
-   poignet, sa main gauche prend l'avant-bras plus haut, par l'extérieur. Il a devant le pied du côté de
-   la première main. Réf. : F. Pichereau, « katate ryote dori kote gaeshi », 5,5 à 6,1 s (gros plan). */
-scene("att-morote", "Morote-dori (katate ryôte-dori) : ton bras présenté devant toi comme pour un shômen. Uke, un peu à l'extérieur de ce bras, tient ton poignet de la main de katate-dori et prend ton avant-bras de l'autre main, par l'extérieur", () => {
-  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93 }), "L", { len: 0.50, turn: 12 });
-  T.armL = offer(T.b(0.50, 0.12, 1.20), [-0.95, 0.25, 0]);
-  const U = hanmi(person("U", 0.26, 0.26, 15, { y: 0.88, lean: 10 }), "R", { len: 0.58, turn: 0 });
-  U.armR = hold("L", { t: 0.08, slide: 70 });
-  U.armL = grip("T", "wristL", "EL", 0.52, { over: outside("L"), fingers: DOWN, pole: [-0.2, -0.4, 1], slide: 70 });
-  return { figs: [T, U], cam: { az: 195, el: 38 } };
+/* On part en katate-dori : même triangle, tori sorti de la ligne sur sa gauche, on ne reste pas de face.
+   La main droite d'uke tient le poignet ; sa main gauche vient ensuite prendre le même avant-bras, un peu
+   plus haut, du même côté que la première (paume sur l'extérieur). Pour y arriver uke se rapproche et
+   tourne les épaules, sans revenir en face de tori. */
+scene("att-morote", "Morote-dori (katate ryôte-dori) : on part en katate-dori, toi sorti de la ligne, en triangle, pas de face. Uke tient ton poignet, puis son autre main vient prendre le même avant-bras, un peu plus haut, du même côté que la première", () => {
+  const p = offLine(0.86, 0.34);
+  const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.50, turn: 14 });
+  T.armL = offer(T.b(0.47, 0, 1.10), along(T, -0.05));
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.88, lean: 12, twist: -20, head: { yaw: 6 } }), "R", { len: 0.60, turn: 4 });
+  U.armR = hold("L", { t: 0.06, slide: 75 });
+  U.armL = grip("T", "wristL", "EL", 0.46, { over: outside("L"), fingers: DOWN, pole: [-0.2, -0.4, 1], slide: 40 });
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
 /* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge

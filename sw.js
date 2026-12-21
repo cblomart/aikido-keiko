@@ -3,7 +3,7 @@
 /* Réseau d'abord, cache en secours : l'appli se met à jour dès qu'il y a du réseau
    et continue de fonctionner au dojo sans connexion. */
 
-const CACHE = "aikido-keiko-v20";
+const CACHE = "aikido-keiko-v21";
 const FILES = ["./", "index.html", "style.css", "app.js", "points.js", "images.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 const DRAWINGS = ["img/att-katate-hanmi.svg", "img/att-katate-suwari.svg", "img/att-katate.svg", "img/att-morote.svg", "img/att-ryote-hanmi.svg", "img/att-ryote-zagi.svg", "img/att-ryote.svg", "img/att-shomen-suwari.svg", "img/att-shomen.svg", "img/att-tsuki.svg", "img/att-yokomen.svg", "img/ikkyo-osae.svg", "img/ikkyo-suwari.svg", "img/ikkyo.svg", "img/irimi.svg", "img/kaiten-hanmi.svg", "img/kaiten.svg", "img/kokyuho.svg", "img/kokyunage.svg", "img/kote-osae.svg", "img/kote-suwari.svg", "img/kote.svg", "img/nikyo-osae.svg", "img/nikyo-suwari.svg", "img/nikyo.svg", "img/sankyo-osae.svg", "img/sankyo-suwari.svg", "img/sankyo.svg", "img/shiho-hanmi.svg", "img/shiho.svg", "img/tenchi.svg", "img/udekime.svg"];
 

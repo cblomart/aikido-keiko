@@ -70,23 +70,23 @@ scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sort
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Vu par uke : même début que katate-dori, mais sa main droite saisit un peu plus haut sur l'avant-bras.
-   Il se décale de la ligne, à l'extérieur du bras saisi : le triangle est formé, tori ne peut plus le
-   frapper de face. Sa main gauche prend alors le poignet, juste en dessous de la première.
-   Biomécanique de la saisie : une main ne peut se refermer que sur un axe à peu près parallèle à la
-   ligne de ses phalanges : l'avant-bras saisi traverse donc la paume en biais (45° au plus) ; le reste de
-   l'angle est une inclinaison du poignet vers le petit doigt, pas une cassure. */
-scene("att-morote", "Morote-dori (katate ryôte-dori) : même début que katate-dori, mais uke saisit un peu plus haut sur ton avant-bras. Il se décale de la ligne, à l'extérieur de ton bras : le triangle est formé, vous n'êtes pas de face. Son autre main prend alors ton poignet, juste en dessous de la première. Ses deux mains sont du même côté, à l'extérieur de ton bras", () => {
-  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 40 } }), "L", { len: 0.50, turn: 12 });
-  T.armL = offer(T.b(0.488, 0.353, 1.12), [-0.933, -0.05, 0.36]);
-  const U = hanmi(person("U", 0.15, 0.60, 21, { y: 0.89, lean: 10, twist: 12 }), "R", { len: 0.54, turn: 6 });
-  /* Les deux mains sont du même côté, l'extérieur du bras saisi, comme la main de katate-dori : paume
-     sur l'extérieur, pouce par-dessus, doigts par-dessous. Uke est donc tout entier à l'extérieur de ce
-     bras, ses deux avant-bras arrivent du même côté. La saisie reste en biais dans la paume (une cinquantaine de degrés au plus). */
-  const out = [0.36, 0.45, 0.933], same = { over: out, fingers: DOWN, pole: [0, -1, 0], slide: 40, skew: 52 };
+/* Même placement que katate-dori : celui qui saisit est de biais, hors de la ligne, à l'extérieur du bras
+   saisi (triangle épaule – saisie – épaule). Sa main droite saisit comme en katate-dori, un peu plus haut
+   sur l'avant-bras ; sa main gauche vient juste en dessous, au poignet. Les deux mains sont posées le
+   long de l'extérieur de l'avant-bras, du même côté : paume dehors, pouce par-dessus, doigts par-dessous.
+   Biomécanique : une main ne se referme que sur un axe à peu près parallèle à la ligne de ses phalanges ;
+   l'avant-bras saisi traverse donc la paume en biais, et le reste de l'angle est une inclinaison du
+   poignet vers le petit doigt, pas une cassure. */
+scene("att-morote", "Morote-dori (katate ryôte-dori) : même placement que katate-dori, uke de biais, hors de la ligne, à l'extérieur de ton bras. Sa première main saisit un peu plus haut que le poignet, l'autre juste en dessous. Ses deux mains sont le long de l'extérieur de ton avant-bras, du même côté", () => {
+  /* le bras saisi est tendu droit devant l'épaule ; celui qui saisit est sur une ligne parallèle, décalée
+     vers l'extérieur de ce bras, le corps de biais (hanche et épaule droites en avant) */
+  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 18 } }), "L", { len: 0.50, turn: 12 });
+  T.armL = offer(T.b(0.50, 0.19, 1.12), [-1, -0.05, 0]);
+  const U = hanmi(person("U", 0.06, 0.31, 6, { y: 0.89, lean: 12 }), "R", { len: 0.58, turn: 22 });
+  const same = { over: outside("L"), fingers: DOWN, pole: [0, -1, 0], slide: 40, skew: 56 };
   U.armR = grip("T", "wristL", "EL", 0.42, same);
   U.armL = grip("T", "wristL", "EL", 0.08, same);
-  return { figs: [T, U], cam: { az: 30, el: 40 } };
+  return { figs: [T, U], cam: { az: 20, el: 40 } };
 });
 
 /* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge

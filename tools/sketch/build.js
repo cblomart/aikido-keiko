@@ -31,7 +31,7 @@ const js = `"use strict";
 
 /* Fichier généré par tools/sketch/build.js — ne pas modifier à la main.
    Les dessins sont des schémas de principe faits pour l'appli (dossier img/).
-   Tori porte le hakama (hachuré), ses bras et ses mains sont grisés ; la loupe agrandit les mains ;
+   Tori porte le hakama (hachuré), ses bras et ses mains sont grisés ;
    la flèche verte donne la direction du mouvement.
    Un seul côté est montré (uke attaque à droite) : tout se travaille à gauche comme à droite. */
 

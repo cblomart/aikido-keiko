@@ -7,7 +7,7 @@
    Chaque position a été posée d'après des images arrêtées de vidéos de référence (Christian Tissier
    et, pour les plans plus lisibles, François Pichereau) : voir references.md.
    Les mains (quelle main, de quel côté se pose la paume, où passent le pouce et les doigts) viennent
-   des gros plans relevés dans NOTES-mains-pieds.md ; la loupe de chaque dessin les montre agrandies. */
+   des gros plans relevés dans NOTES-mains-pieds.md. */
 
 const { add, sub, mul, mix, norm } = require("./rig.js");
 const { person, hanmi, seiza, kiza, kneeUp, grip, press } = require("./pose.js");
@@ -29,73 +29,89 @@ const outside = (side) => (c) => add(mul(c.T.C.l, side === "L" ? 1 : -1), [0, 0.
 const hold = (side, o = {}) => grip("T", "wrist" + side, "E" + side, o.t ?? 0.12, { over: outside(side), fingers: DOWN, pole: [-0.2, -0.4, 1], ...o });
 /* Main offerte : ouverte, doigts tendus vers uke, pouce vers le haut (paume vers l'intérieur). */
 const offer = (to, hand, o = {}) => ({ to, pole: LOW, hand, pose: "spread", ...o });
-const loupe = (at, o = {}) => ({ at, r: 0.135, ...o });
 
 /* ================= ATTAQUES ================= */
 
-/* Réf. : F. Pichereau, « katate dori sankyo », 5,0 à 5,5 s (gros plan des mains). Garde opposée, chacun un
-   pied et une main devant, bras presque tendus, mains à hauteur de poitrine. */
-scene("att-katate", "Katate-dori : garde opposée, un pied et une main devant. Ta main est ouverte, pouce en haut ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus, doigts par-dessous", () => {
-  const T = hanmi(person("T", 1.22, 0, 180, { y: 0.93 }), "L", { len: 0.54 });
-  T.armL = offer(T.b(0.59, 0.15, 1.17), [-1, -0.12, 0]);
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.92, lean: 4 }), "R", { len: 0.56 });
+/* La construction, telle que Cédric l'a reçue au dojo (on ne la dessine pas, elle règle les placements) :
+   - katate-dori : tori sort un peu de la ligne d'uke, sur sa gauche, et reste tourné vers le centre
+     d'uke. Vu du dessus, son épaule, la saisie et l'épaule d'uke font un triangle ; il n'est plus en face
+     d'une attaque directe (coup de pied) ;
+   - ryôte-dori : même départ, uke saisit la deuxième main un court instant après la première ;
+   - morote-dori : le bras de tori est présenté comme pour un shômen ; uke saisit le poignet de la main
+     de katate-dori, puis prend l'avant-bras de l'autre main, par l'extérieur ;
+   - shômen, yokomen : main-sabre. Le bras d'uke monte devant lui, il ne part pas en arrière ; le poignet
+     n'est pas cassé, la main prolonge l'avant-bras.
+   offLine(dist, off) place tori : dist le long de la ligne d'uke (l'axe x), off sur sa gauche, tourné
+   vers le centre d'uke. */
+const offLine = (dist, off) => ({ x: dist, z: off, face: 180 - Math.atan2(off, dist) * 180 / Math.PI });
+/* direction de la ligne de garde d'un personnage, inclinée vers le haut ou le bas */
+const along = (p, dy = 0) => add(p.dir(0), [0, dy, 0]);
+
+/* Réf. pour la saisie elle-même : F. Pichereau, « katate dori sankyo », 5,0 à 5,5 s (gros plan des mains). */
+scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche, tourné vers son centre. Ton épaule, la saisie et son épaule font un triangle. Ta main est ouverte devant ton centre ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus", () => {
+  const p = offLine(1.04, 0.34);
+  const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.52, turn: 14 });
+  T.armL = offer(T.b(0.47, 0, 1.08), along(T, -0.12));
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.91, lean: 5, head: { yaw: -12 } }), "R", { len: 0.54, turn: 12 });
   U.armR = hold("L");
-  return { figs: [T, U], cam: { az: 180, el: 16 }, zoom: loupe((c) => c.T.wristL) };
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Réf. : F. Pichereau, « ryote dori ikyo », 5,2 à 5,5 s. Uke entre en fente, bras tendus. */
-scene("att-ryote", "Ryôte-dori : uke entre en fente et saisit les deux poignets, une main sur chacun, de la même façon : paume dehors, pouce par-dessus", () => {
-  const T = hanmi(person("T", 1.06, 0, 180, { y: 0.94 }), "L", { len: 0.46, turn: 12 });
-  T.armL = offer(T.b(0.49, 0.15, 1.10), [-1, -0.2, 0]);
-  T.armR = offer(T.b(0.44, -0.15, 1.10), [-1, -0.2, 0]);
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.86, lean: 12 }), "R", { len: 0.72, turn: 4 });
-  U.armR = hold("L");
+/* Même départ que katate-dori ; la deuxième main est saisie un court instant après la première : uke
+   est plus près, penché, épaules de face. Réf. : F. Pichereau, « ryote dori ikyo », 5,2 à 5,5 s. */
+scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus", () => {
+  const p = offLine(0.88, 0.31);
+  const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.46, turn: 10 });
+  T.armL = offer(T.b(0.45, 0.05, 1.06), along(T, -0.15));
+  T.armR = offer(T.b(0.37, -0.15, 1.04), along(T, -0.15));
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.86, lean: 13, head: { yaw: -10, pitch: -6 } }), "R", { len: 0.66, turn: 0 });
+  U.armR = hold("L", { slide: 40 });
   U.armL = hold("R");
-  return { figs: [T, U], cam: { az: 170, el: 34 }, zoom: loupe((c) => mix(c.T.wristL, c.T.wristR, 0.5), { r: 0.21, k: 1.7 }) };
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Réf. : F. Pichereau, « katate ryote dori kote gaeshi », 5,5 à 6,1 s (gros plan) et « katate ryote dori ikyo »,
-   5,8 s. Le bras de tori est tendu vers l'avant et un peu vers le bas. Les deux mains d'uke sont côte à
-   côte près du poignet : d'abord celle de katate-dori, l'autre juste derrière ; pouces dessus, comme sur
-   un manche de sabre. Uke a devant le pied du côté de la première main. */
-scene("att-morote", "Morote-dori (katate ryôte-dori) : ton bras tendu devant, un peu vers le bas. Ses deux mains côte à côte près du poignet, comme sur un manche de sabre : d'abord celle de katate-dori, l'autre juste derrière", () => {
-  const T = hanmi(person("T", 1.10, 0, 180, { y: 0.93 }), "L", { len: 0.50 });
-  T.armL = offer(T.b(0.50, 0.15, 1.02), [-0.8, -0.6, 0], { pole: [-0.2, -0.4, 1] });
-  const U = hanmi(person("U", 0.12, 0.13, 0, { y: 0.88, lean: 10 }), "R", { len: 0.62, turn: -4 });
-  U.armR = hold("L", { t: 0.08 });
-  U.armL = grip("T", "wristL", "EL", 0.43, { over: (c) => add(mul(c.T.C.l, -1), [0, 0.45, 0]), fingers: DOWN, pole: [-0.2, -0.4, 1] });
-  return { figs: [T, U], cam: { az: 215, el: 18 }, zoom: loupe((c) => mix(c.T.wristL, c.T.EL, 0.28), { r: 0.16, k: 2.1 }) };
+/* Le bras de tori est présenté comme pour un shômen : tranchant de la main devant lui, à hauteur de
+   poitrine. Uke est un peu à l'extérieur de ce bras : sa main droite (celle de katate-dori) tient le
+   poignet, sa main gauche prend l'avant-bras plus haut, par l'extérieur. Il a devant le pied du côté de
+   la première main. Réf. : F. Pichereau, « katate ryote dori kote gaeshi », 5,5 à 6,1 s (gros plan). */
+scene("att-morote", "Morote-dori (katate ryôte-dori) : ton bras présenté devant toi comme pour un shômen. Uke, un peu à l'extérieur de ce bras, tient ton poignet de la main de katate-dori et prend ton avant-bras de l'autre main, par l'extérieur", () => {
+  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93 }), "L", { len: 0.50, turn: 12 });
+  T.armL = offer(T.b(0.50, 0.12, 1.20), [-0.95, 0.25, 0]);
+  const U = hanmi(person("U", 0.26, 0.26, 15, { y: 0.88, lean: 10 }), "R", { len: 0.58, turn: 0 });
+  U.armR = hold("L", { t: 0.08, slide: 70 });
+  U.armL = grip("T", "wristL", "EL", 0.52, { over: outside("L"), fingers: DOWN, pole: [-0.2, -0.4, 1], slide: 70 });
+  return { figs: [T, U], cam: { az: 195, el: 38 } };
 });
 
-/* Réf. : C. Tissier, « shomen uchi ikkyo omote », 1,6 à 2,2 s ; F. Pichereau, « shomen uchi nikyo », 4,7 à 5,1 s.
-   Même pied devant des deux côtés. Uke frappe du tranchant de la main, doigts serrés. */
-scene("att-shomen", "Shômen uchi : uke avance le pied droit et frappe de haut en bas, du tranchant de la main, doigts serrés. Même pied devant ; tes deux mains montent déjà, ouvertes", () => {
+/* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge
+   l'avant-bras, doigts serrés. Réf. pour les pieds : C. Tissier, « shomen uchi ikkyo omote », 1,6 à 2,2 s ;
+   F. Pichereau, « shomen uchi nikyo », 4,7 à 5,1 s : même pied devant des deux côtés au moment de la frappe. */
+scene("att-shomen", "Shômen uchi : uke avance le pied droit et coupe de haut en bas, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit, doigts serrés. Tes deux mains montent déjà, ouvertes", () => {
   const U = hanmi(person("U", 0, 0, 0, { y: 0.87, lean: 6 }), "R", { len: 0.70 });
-  U.armR = { to: U.b(0.20, -0.14, 1.82), pole: [1, 0.2, 0.6], hand: [0.3, 1, 0], palm: [0, 0, -1], pose: "blade" };
+  U.armR = { to: U.b(0.47, -0.10, 1.70), pole: [0.2, -1, 0.3], palm: [0, 0, -1], pose: "blade" };
   U.armL = { to: U.b(0.10, 0.20, 0.92) };
   const T = hanmi(person("T", 1.30, 0, 180, { y: 0.90 }), "R", { len: 0.50 });
-  T.armR = { to: T.b(0.40, -0.04, 1.26), pole: LOW, hand: BLADE, palm: [0, 0, 1], pose: "blade" };
-  T.armL = { to: T.b(0.28, 0.10, 1.02), pole: LOW, hand: [-0.8, 0.5, 0], palm: [0, 1, -0.6], pose: "open" };
+  T.armR = { to: T.b(0.40, -0.04, 1.26), pole: LOW, palm: [0, 0, 1], pose: "blade" };
+  T.armL = { to: T.b(0.28, 0.10, 1.02), pole: LOW, palm: [0, 1, -0.6], pose: "open" };
   return {
-    figs: [T, U], cam: { az: 325, el: 16 },
-    arrows: [(c) => [add(c.U.handR, [0.06, 0.04, 0]), [0.74, 1.95, 0.1], add(c.T.Hc, [-0.13, 0.17, 0])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.12 })
+    figs: [T, U], cam: { az: 15, el: 18 },
+    arrows: [(c) => [add(c.U.handR, [0.08, 0.05, 0]), [0.92, 1.90, 0.06], add(c.T.Hc, [-0.13, 0.17, 0])]]
   };
 });
 
-/* Réf. : C. Tissier, « yokomen uchi ikkyo omote », 1,0 à 4,7 s. Au moment de la frappe, pieds opposés.
-   Le tranchant de la main avant de tori monte à la rencontre de l'avant-bras, l'autre main vers le visage. */
-scene("att-yokomen", "Yokomen uchi : uke avance et frappe en diagonale à la tempe, du tranchant de la main. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage", () => {
+/* Main-sabre aussi : le bras monte devant lui, puis coupe en diagonale vers la tempe, paume tournée vers
+   le haut. Réf. pour les pieds : C. Tissier, « yokomen uchi ikkyo omote », 1,0 à 4,7 s : pieds opposés au
+   moment de la frappe ; le tranchant de la main avant de tori monte à la rencontre de l'avant-bras. */
+scene("att-yokomen", "Yokomen uchi : uke avance et coupe en diagonale vers ta tempe, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage", () => {
   const U = hanmi(person("U", 0, 0, 0, { y: 0.88, lean: 5 }), "R", { len: 0.66 });
-  U.armR = { to: U.b(0.04, -0.40, 1.74), pole: [-0.2, 0.1, 1], hand: [0.35, 0.9, -0.25], palm: [-0.5, 0.2, -1], pose: "blade" };
+  U.armR = { to: U.b(0.40, -0.32, 1.70), pole: [0.1, -1, 0.5], palm: [0, 0.75, -0.65], pose: "blade" };
   U.armL = { to: U.b(0.30, 0.10, 1.00), pole: LOW };
   const T = hanmi(person("T", 1.28, 0, 180, { y: 0.92 }), "L", { len: 0.48 });
-  T.armL = { to: T.b(0.38, 0.14, 1.24), pole: LOW, hand: BLADE, palm: [0, 0, -1], pose: "blade" };
-  T.armR = { to: T.b(0.28, -0.08, 1.14), pole: LOW, hand: [-0.5, 0.85, 0], palm: [-1, -0.3, 0], pose: "open" };
+  T.armL = { to: T.b(0.38, 0.14, 1.24), pole: LOW, palm: [0, 0, -1], pose: "blade" };
+  T.armR = { to: T.b(0.28, -0.08, 1.14), pole: LOW, palm: [-1, -0.3, 0], pose: "open" };
   return {
-    figs: [T, U], cam: { az: 230, el: 16 },
-    arrows: [(c) => [add(c.U.handR, [0.05, 0.04, 0.03]), [0.70, 1.86, 0.52], add(c.T.Hc, [-0.06, 0.03, 0.14])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.12 })
+    figs: [T, U], cam: { az: 255, el: 26 },
+    arrows: [(c) => [add(c.U.handR, [0.06, 0.05, 0.02]), [0.86, 1.80, 0.40], add(c.T.Hc, [-0.06, 0.03, 0.14])]]
   };
 });
 
@@ -107,58 +123,61 @@ scene("att-tsuki", "Chûdan tsuki : uke avance en fente et frappe du poing au ve
   const T = hanmi(person("T", 1.10, 0, 180, { y: 0.93 }), "L", { len: 0.46 });
   return {
     figs: [T, U], cam: { az: 220, el: 24 },
-    arrows: [(c) => [add(c.U.ER, [-0.02, 0.12, -0.02]), add(c.U.handR, [0.18, 0.08, -0.02])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.11 })
+    arrows: [(c) => [add(c.U.ER, [-0.02, 0.12, -0.02]), add(c.U.handR, [0.18, 0.08, -0.02])]]
   };
 });
 
-/* Réf. : F. Pichereau, « suwari waza ai hanmi katate dori ikyo », 5,0 à 5,5 s (même posture, ici en garde
-   opposée). À genoux sur les orteils, un genou devant, bras tendus vers le bas. */
-scene("att-katate-suwari", "Katate-dori à genoux : sur les orteils, un genou et une main devant, on n'est pas de face. Même saisie que debout : sa paume sur l'extérieur de ton poignet, pouce par-dessus", () => {
-  const T = kiza(person("T", 1.08, 0, 180), "L");
-  T.armL = offer(T.b(0.50, 0.15, 0.56), [-1, -0.25, 0]);
-  T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: [-1, -0.2, 0], palm: DOWN };
-  const U = kiza(person("U", 0, 0, 0, { lean: 8 }), "R");
-  U.armR = hold("L");
+/* À genoux, même construction que debout : tori est sorti de la ligne, un peu sur sa gauche.
+   Réf. pour la posture : F. Pichereau, « suwari waza ai hanmi katate dori ikyo », 5,0 à 5,5 s. */
+scene("att-katate-suwari", "Katate-dori à genoux : sur les orteils, un genou et une main devant. Comme debout, tu es sorti de la ligne, un peu sur ta gauche ; ton épaule, la saisie et son épaule font un triangle", () => {
+  const p = offLine(0.98, 0.30);
+  const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 14 });
+  T.armL = offer(T.b(0.44, 0, 0.60), along(T, -0.2));
+  T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: along(T, -0.2), palm: DOWN };
+  const U = kiza(person("U", 0, 0, 0, { lean: 8, head: { yaw: -12 } }), "R", { turn: 12 });
+  U.armR = hold("L", { slide: 50 });
   U.armL = { to: U.b(0.18, 0.20, 0.42), pole: LOW, hand: [1, -0.2, 0], palm: DOWN };
-  return { figs: [T, U], cam: { az: 180, el: 16 }, zoom: loupe((c) => c.T.wristL) };
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Réf. : C. Tissier, « suwari waza shomen uchi ikkyo », 7,8 à 8,2 s ; F. Pichereau, « suwari waza shomen
-   uchi nikyo », 4,5 s. Uke avance un genou en frappant, tori entre du même côté. */
-scene("att-shomen-suwari", "Shômen uchi à genoux : uke avance un genou et frappe du tranchant de la main ; tu entres du même côté, mains ouvertes levées", () => {
+/* Main-sabre, comme debout. Réf. pour les genoux : C. Tissier, « suwari waza shomen uchi ikkyo », 7,8 à
+   8,2 s ; F. Pichereau, « suwari waza shomen uchi nikyo », 4,5 s : uke avance un genou en frappant. */
+scene("att-shomen-suwari", "Shômen uchi à genoux : uke avance un genou et coupe de haut en bas, comme avec un sabre : bras devant lui, poignet droit, doigts serrés. Tu entres du même côté, mains ouvertes levées", () => {
   const U = kneeUp(person("U", 0, 0, 0, { lean: 6 }), "R", { rise: 0.8, fwd: 0.38 });
-  U.armR = { to: U.b(0.20, -0.14, 1.42), pole: [1, 0.2, 0.6], hand: [0.3, 1, 0], palm: [0, 0, -1], pose: "blade" };
+  U.armR = { to: U.b(0.46, -0.10, 1.30), pole: [0.2, -1, 0.3], palm: [0, 0, -1], pose: "blade" };
   U.armL = { to: U.b(0.14, 0.20, 0.52) };
   const T = kiza(person("T", 1.16, 0, 180), "R", { rise: 0.5 });
-  T.armR = { to: T.b(0.38, -0.04, 0.92), pole: LOW, hand: BLADE, palm: [0, 0, 1], pose: "blade" };
-  T.armL = { to: T.b(0.26, 0.10, 0.70), pole: LOW, hand: [-0.8, 0.5, 0], palm: [0, 1, -0.6], pose: "open" };
+  T.armR = { to: T.b(0.38, -0.04, 0.92), pole: LOW, palm: [0, 0, 1], pose: "blade" };
+  T.armL = { to: T.b(0.26, 0.10, 0.70), pole: LOW, palm: [0, 1, -0.6], pose: "open" };
   return {
-    figs: [T, U], cam: { az: 315, el: 16 },
-    arrows: [(c) => [add(c.U.handR, [0.06, 0.04, 0]), [0.66, 1.55, 0.1], add(c.T.Hc, [-0.13, 0.17, 0])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.12 })
+    figs: [T, U], cam: { az: 15, el: 18 },
+    arrows: [(c) => [add(c.U.handR, [0.08, 0.05, 0]), [0.80, 1.52, 0.06], add(c.T.Hc, [-0.13, 0.17, 0])]]
   };
 });
 
-/* Réf. : F. Pichereau, « hanmi hantachi katate dori shihoo nage », 5,6 à 6,0 s. */
-scene("att-katate-hanmi", "Katate-dori, toi à genoux et uke debout : ta main offerte devant toi, ouverte, pouce en haut ; il se penche et la saisit par l'extérieur, pouce par-dessus", () => {
-  const T = kiza(person("T", 0.97, 0, 180), "L");
-  T.armL = offer(T.b(0.50, 0.15, 0.80), [-1, 0.05, 0]);
-  T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: [-1, -0.2, 0], palm: DOWN };
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.90, lean: 22, head: { pitch: -14 } }), "R", { len: 0.56 });
+/* Tori à genoux, uke debout : même construction, tori sorti de la ligne sur sa gauche.
+   Réf. : F. Pichereau, « hanmi hantachi katate dori shihoo nage », 5,6 à 6,0 s. */
+scene("att-katate-hanmi", "Katate-dori, toi à genoux et uke debout : tu es sorti de la ligne, un peu sur ta gauche, ta main ouverte devant ton centre ; il se penche et la saisit par l'extérieur, pouce par-dessus", () => {
+  const p = offLine(0.89, 0.30);
+  const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 14 });
+  T.armL = offer(T.b(0.44, 0, 0.80), along(T, 0.05));
+  T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: along(T, -0.2), palm: DOWN };
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.90, lean: 22, head: { pitch: -14, yaw: -10 } }), "R", { len: 0.56, turn: 10 });
   U.armR = hold("L");
-  return { figs: [T, U], cam: { az: 180, el: 16 }, zoom: loupe((c) => c.T.wristL) };
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Réf. : F. Pichereau, « hanmi hantachi ryote dori shihoo nage », 5,4 s. */
-scene("att-ryote-hanmi", "Ryôte-dori, toi à genoux et uke debout : il descend en fente pour saisir les deux poignets, paume dehors, pouce par-dessus ; tes mains devant toi, ouvertes", () => {
-  const T = kiza(person("T", 1.00, 0, 180), "L", { turn: 12, rise: 0.25 });
-  T.armL = offer(T.b(0.46, 0.15, 0.84), [-0.9, 0.35, 0]);
-  T.armR = offer(T.b(0.44, -0.15, 0.84), [-0.9, 0.35, 0]);
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.80, lean: 26, head: { pitch: -14 } }), "R", { len: 0.80, turn: 8 });
+/* Même départ que katate-dori ; la deuxième main vient un court instant après.
+   Réf. : F. Pichereau, « hanmi hantachi ryote dori shihoo nage », 5,4 s. */
+scene("att-ryote-hanmi", "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche. Il descend en fente, saisit ta main avant, puis l'autre un court instant après", () => {
+  const p = offLine(0.83, 0.27);
+  const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 10, rise: 0.25 });
+  T.armL = offer(T.b(0.44, 0.05, 0.84), along(T, 0.3));
+  T.armR = offer(T.b(0.38, -0.15, 0.82), along(T, 0.3));
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.80, lean: 26, head: { pitch: -14, yaw: -8 } }), "R", { len: 0.80, turn: 2 });
   U.armR = hold("L");
-  U.armL = hold("R");
-  return { figs: [T, U], cam: { az: 180, el: 30 }, zoom: loupe((c) => mix(c.T.wristL, c.T.wristR, 0.5), { r: 0.21, k: 1.7 }) };
+  U.armL = hold("R", { slide: 60 });
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
 /* Réf. : F. Pichereau, « seiza, ryote dori, kokyu hoo », 3,1 à 4,4 s. Ici seulement, on est vraiment de face.
@@ -170,7 +189,7 @@ scene("att-ryote-zagi", "Ryôte-dori en seiza : face à face, genoux proches. Le
   const U = seiza(person("U", 0, 0, 0, { lean: 14 }));
   U.armR = hold("L", { pole: [-0.1, 0.3, 1] });
   U.armL = hold("R", { pole: [-0.1, 0.3, 1] });
-  return { figs: [T, U], cam: { az: 225, el: 30 }, zoom: loupe((c) => mix(c.T.wristL, c.T.wristR, 0.5), { r: 0.21, k: 1.7 }) };
+  return { figs: [T, U], cam: { az: 225, el: 30 } };
 });
 
 /* ================= PRISES ================= */
@@ -201,8 +220,7 @@ scene("ikkyo", "Ikkyô : tu restes droit, uke est cassé à hauteur de tes hanch
   ikkyoHands(T);
   return {
     figs: [T, U], cam: { az: 80, el: 16 },
-    arrows: [(c) => [add(c.U.ER, [0, 0.20, 0]), add(c.U.ER, [0.14, 0.10, -0.06]), add(c.U.SR, [0.16, -0.02, -0.04])]],
-    zoom: loupe((c) => mix(c.U.wristR, c.U.ER, 0.5), { r: 0.21, k: 1.7 })
+    arrows: [(c) => [add(c.U.ER, [0, 0.20, 0]), add(c.U.ER, [0.14, 0.10, -0.06]), add(c.U.SR, [0.16, -0.02, -0.04])]]
   };
 });
 
@@ -216,8 +234,7 @@ scene("ikkyo-suwari", "Ikkyô à genoux : même contrôle. Ta main droite sur so
   ikkyoHands(T);
   return {
     figs: [T, U], cam: { az: 70, el: 20 },
-    arrows: [(c) => [add(c.U.ER, [0, 0.20, 0]), add(c.U.ER, [0.14, 0.10, -0.06]), add(c.U.SR, [0.16, -0.02, -0.04])]],
-    zoom: loupe((c) => mix(c.U.wristR, c.U.ER, 0.5), { r: 0.21, k: 1.7 })
+    arrows: [(c) => [add(c.U.ER, [0, 0.20, 0]), add(c.U.ER, [0.14, 0.10, -0.06]), add(c.U.SR, [0.16, -0.02, -0.04])]]
   };
 });
 
@@ -240,8 +257,7 @@ scene("nikyo", "Nikyô (ura) : sa main plaquée dans le creux de ton épaule du 
   U.armL = { to: U.b(0.22, 0.26, 0.42), pole: [-0.4, -0.2, 1] };
   return {
     figs: [T, U], cam: { az: 285, el: 30 },
-    arrows: [(c) => [add(c.U.wristR, [-0.10, 0.10, 0.10]), add(c.U.wristR, [-0.22, -0.04, 0.10]), add(c.U.ER, [-0.20, -0.16, 0.06])]],
-    zoom: loupe((c) => add(c.T.SR, [-0.08, -0.06, 0.04]), { r: 0.17, k: 2.0 })
+    arrows: [(c) => [add(c.U.wristR, [-0.10, 0.10, 0.10]), add(c.U.wristR, [-0.22, -0.04, 0.10]), add(c.U.ER, [-0.20, -0.16, 0.06])]]
   };
 });
 
@@ -253,8 +269,7 @@ scene("nikyo-suwari", "Nikyô à genoux : sa main plaquée dans le creux de ton 
   U.armL = { to: U.b(0.30, 0.26, 0.26), pole: [-0.4, -0.2, 1] };
   return {
     figs: [T, U], cam: { az: 285, el: 30 },
-    arrows: [(c) => [add(c.U.wristR, [-0.10, 0.10, 0.10]), add(c.U.wristR, [-0.22, -0.04, 0.10]), add(c.U.ER, [-0.20, -0.14, 0.06])]],
-    zoom: loupe((c) => add(c.T.SR, [-0.08, -0.06, 0.04]), { r: 0.17, k: 2.0 })
+    arrows: [(c) => [add(c.U.wristR, [-0.10, 0.10, 0.10]), add(c.U.wristR, [-0.22, -0.04, 0.10]), add(c.U.ER, [-0.20, -0.14, 0.06])]]
   };
 });
 
@@ -275,8 +290,7 @@ scene("sankyo", "Sankyô : même placement qu'ikkyô. Ta main droite tient sa ma
   sankyoHands(T);
   return {
     figs: [T, U], cam: { az: 80, el: 20 },
-    arrows: [(c) => [add(c.U.ER, [0.02, 0.18, 0]), add(c.U.ER, [0.20, 0.12, -0.04]), add(c.U.SR, [0.22, -0.02, -0.02])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.ER, [0.02, 0.18, 0]), add(c.U.ER, [0.20, 0.12, -0.04]), add(c.U.SR, [0.22, -0.02, -0.02])]]
   };
 });
 
@@ -290,8 +304,7 @@ scene("sankyo-suwari", "Sankyô à genoux : ta main droite tient sa main vrillé
   sankyoHands(T);
   return {
     figs: [T, U], cam: { az: 80, el: 20 },
-    arrows: [(c) => [add(c.U.ER, [0.02, 0.18, 0]), add(c.U.ER, [0.20, 0.12, -0.04]), add(c.U.SR, [0.22, -0.02, -0.02])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.ER, [0.02, 0.18, 0]), add(c.U.ER, [0.20, 0.12, -0.04]), add(c.U.SR, [0.22, -0.02, -0.02])]]
   };
 });
 
@@ -316,8 +329,7 @@ scene("kote", "Kote-gaeshi : ta main gauche tient sa main droite, doigts à la b
   koteHands(T, U, [0.36, 1.12, 0.26]);
   return {
     figs: [T, U], cam: { az: 290, el: 20 },
-    arrows: [(c) => [add(c.U.handR, [0.02, 0.14, 0]), add(c.U.handR, [-0.16, 0.12, 0.26]), add(c.U.handR, [-0.34, -0.36, 0.36])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.handR, [0.02, 0.14, 0]), add(c.U.handR, [-0.16, 0.12, 0.26]), add(c.U.handR, [-0.34, -0.36, 0.36])]]
   };
 });
 
@@ -329,8 +341,7 @@ scene("kote-suwari", "Kote-gaeshi à genoux : ta main gauche tient sa main droit
   koteHands(T, U, [0.36, 0.76, 0.26]);
   return {
     figs: [T, U], cam: { az: 290, el: 20 },
-    arrows: [(c) => [add(c.U.handR, [0.02, 0.14, 0]), add(c.U.handR, [-0.16, 0.12, 0.26]), add(c.U.handR, [-0.34, -0.30, 0.36])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.handR, [0.02, 0.14, 0]), add(c.U.handR, [-0.16, 0.12, 0.26]), add(c.U.handR, [-0.34, -0.30, 0.36])]]
   };
 });
 
@@ -352,8 +363,7 @@ scene("shiho", "Shihô-nage : après le pivot tu lui fais face. Tes deux mains t
   shihoHands(T);
   return {
     figs: [T, U], cam: { az: -20, el: 24 },
-    arrows: [(c) => [add(c.U.wristR, [0.10, 0.14, 0.06]), add(c.U.wristR, [-0.12, 0.18, 0.06]), add(c.U.wristR, [-0.30, -0.42, 0.06])]],
-    zoom: loupe((c) => add(c.U.wristR, [0.05, 0.02, 0]), { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.wristR, [0.10, 0.14, 0.06]), add(c.U.wristR, [-0.12, 0.18, 0.06]), add(c.U.wristR, [-0.30, -0.42, 0.06])]]
   };
 });
 
@@ -366,8 +376,7 @@ scene("shiho-hanmi", "Shihô-nage, toi à genoux : après le pivot sous son bras
   shihoHands(T);
   return {
     figs: [T, U], cam: { az: 340, el: 24 },
-    arrows: [(c) => [add(c.U.wristR, [0.10, 0.14, 0.06]), add(c.U.wristR, [-0.12, 0.18, 0.06]), add(c.U.wristR, [-0.30, -0.36, 0.06])]],
-    zoom: loupe((c) => add(c.U.wristR, [0.05, 0.02, 0]), { r: 0.15, k: 2.2 })
+    arrows: [(c) => [add(c.U.wristR, [0.10, 0.14, 0.06]), add(c.U.wristR, [-0.12, 0.18, 0.06]), add(c.U.wristR, [-0.30, -0.36, 0.06])]]
   };
 });
 
@@ -389,8 +398,7 @@ scene("tenchi", "Tenchi-nage : tu entres tout près d'uke. Main « terre » : br
     arrows: [
       (c) => [add(c.T.ER, [0.06, 0.02, -0.10]), add(c.T.handR, [0.0, 0.22, -0.08])],
       (c) => [add(c.T.EL, [0.0, -0.02, 0.14]), add(c.T.handL, [-0.04, -0.24, 0.10])]
-    ],
-    zoom: [loupe((c) => c.T.wristL, { r: 0.13 }), loupe((c) => c.T.wristR, { r: 0.13 })]
+    ]
   };
 });
 
@@ -409,8 +417,7 @@ scene("irimi", "Irimi-nage : hanche contre hanche, tournés en sens opposés, sa
   T.armL = press("U", (c) => add(c.U.N, [0.055, 0.03, -0.01]), [1, -0.2, -0.2], { fingers: [0, 0.15, 1], along: 0.05, part: "neck", pose: "cup", pole: [1, -0.25, 0.1] });
   return {
     figs: [T, U], cam: { az: 106, el: 26 },
-    arrows: [(c) => [add(c.T.handR, [0.06, 0.07, 0.02]), add(c.T.handR, [0.30, 0.0, 0.06]), add(c.T.handR, [0.42, -0.30, 0.08])]],
-    zoom: loupe((c) => add(c.U.N, [0.05, 0.04, -0.04]), { r: 0.17, k: 1.9 })
+    arrows: [(c) => [add(c.T.handR, [0.06, 0.07, 0.02]), add(c.T.handR, [0.30, 0.0, 0.06]), add(c.T.handR, [0.42, -0.30, 0.08])]]
   };
 });
 
@@ -432,8 +439,7 @@ scene("kaiten", "Kaiten-nage : ta main droite sur sa nuque, paume vers le bas ; 
   kaitenHands(T);
   return {
     figs: [T, U], cam: { az: 180, el: 20 },
-    arrows: [(c) => [add(c.U.wristR, [0.02, 0.18, 0]), add(c.U.wristR, [0.32, 0.14, -0.04]), add(c.U.Hc, [0.40, -0.10, 0])]],
-    zoom: loupe((c) => add(c.U.N, [0.03, 0.06, 0]), { r: 0.15, k: 2.0 })
+    arrows: [(c) => [add(c.U.wristR, [0.02, 0.18, 0]), add(c.U.wristR, [0.32, 0.14, -0.04]), add(c.U.Hc, [0.40, -0.10, 0])]]
   };
 });
 
@@ -448,8 +454,7 @@ scene("kaiten-hanmi", "Kaiten-nage, toi à genoux : ta main droite sur sa nuque,
   kaitenHands(T);
   return {
     figs: [T, U], cam: { az: 180, el: 16 },
-    arrows: [(c) => [add(c.U.wristR, [0.02, 0.18, 0]), add(c.U.wristR, [0.32, 0.14, -0.04]), add(c.U.Hc, [0.40, -0.10, 0])]],
-    zoom: loupe((c) => add(c.U.N, [0.03, 0.06, 0]), { r: 0.15, k: 2.0 })
+    arrows: [(c) => [add(c.U.wristR, [0.02, 0.18, 0]), add(c.U.wristR, [0.32, 0.14, -0.04]), add(c.U.Hc, [0.40, -0.10, 0])]]
   };
 });
 
@@ -465,8 +470,7 @@ scene("kokyunage", "Kokyû-nage : après le tenkan, côte à côte. Ta main sais
   U.armL = { to: U.b(0.48, 0.18, 0.20) };
   return {
     figs: [T, U], cam: { az: 70, el: 26 },
-    arrows: [(c) => [add(c.T.EL, [0, 0.20, 0]), add(c.T.handL, [0.10, 0.18, 0]), add(c.T.handL, [0.34, -0.26, 0])]],
-    zoom: loupe((c) => c.T.wristL, { r: 0.14 })
+    arrows: [(c) => [add(c.T.EL, [0, 0.20, 0]), add(c.T.handL, [0.10, 0.18, 0]), add(c.T.handL, [0.34, -0.26, 0])]]
   };
 });
 
@@ -484,8 +488,7 @@ scene("udekime", "Ude kime-nage : ta main droite tient son poignet droit, haut d
   T.armL = { to: [0.70, 1.36, 0.22], poleW: [0, -1, 0], hand: [1, 0.05, -0.1], palm: [0, -1, 0.3], pose: "blade" };
   return {
     figs: [T, U], cam: { az: 100, el: 28 },
-    arrows: [(c) => [add(c.T.EL, [0, 0.16, -0.04]), add(c.T.handL, [0.24, 0.10, -0.06])]],
-    zoom: loupe((c) => c.U.wristR, { r: 0.14 })
+    arrows: [(c) => [add(c.T.EL, [0, 0.16, -0.04]), add(c.T.handL, [0.24, 0.10, -0.06])]]
   };
 });
 
@@ -500,8 +503,7 @@ scene("kokyuho", "Kokyû-hô : tes deux mains montent depuis le centre, doigts v
   U.armR = grip("T", "wristL", "EL", 0.14, { over: [0.2, 0, -1], fingers: [-1, 0.4, 0], pole: [0, 0.6, 1] });
   return {
     figs: [T, U], cam: { az: 60, el: 30 },
-    arrows: [(c) => [add(c.T.handR, [-0.05, 0.16, 0.05]), add(c.U.Hc, [-0.05, 0.3, 0.1]), add(c.U.Hc, [0.35, 0.05, 0.3])]],
-    zoom: loupe((c) => c.T.wristR, { r: 0.14 })
+    arrows: [(c) => [add(c.T.handR, [-0.05, 0.16, 0.05]), add(c.U.Hc, [-0.05, 0.3, 0.1]), add(c.U.Hc, [0.35, 0.05, 0.3])]]
   };
 });
 
@@ -525,7 +527,7 @@ scene("ikkyo-osae", "Ikkyô, immobilisation : son bras à plat, paume vers le ha
   T.armL = press("U", (c) => add(mix(c.U.ER, c.U.SR, 0.20), [0, 0.046, 0]), UP, { fingers: [1, 0, 0.25], part: "uarmR", pose: "open" });
   T.armR = press("U", (c) => add(mix(c.U.wristR, c.U.ER, 0.06), [0, 0.032, 0]), UP, { fingers: [1, 0, 0.1], part: "farmR", pose: "open" });
   T.armL.maxBend = 100; T.armR.maxBend = 100;
-  return { figs: [T, U], cam: { az: 110, el: 26 }, zoom: loupe((c) => mix(c.U.wristR, c.U.ER, 0.55), { r: 0.21, k: 1.7 }) };
+  return { figs: [T, U], cam: { az: 110, el: 26 } };
 });
 
 /* Réf. : C. Tissier, « shomen uchi nikyo ura », 27,6 à 30,6 s. Tori à genoux du côté du bras, tourné vers le dos
@@ -540,8 +542,7 @@ scene("nikyo-osae", "Nikyô, immobilisation : son épaule entre tes genoux, son 
   T.armR.maxBend = 85;
   return {
     figs: [T, U], cam: { az: 170, el: 22 },
-    arrows: [(c) => [add(c.T.N, [-0.05, 0.24, 0]), add(c.T.N, [0.2, 0.32, 0]), add(c.T.N, [0.4, 0.12, 0])]],
-    zoom: loupe((c) => add(c.U.ER, [0, 0.10, 0.02]), { r: 0.19, k: 1.8 })
+    arrows: [(c) => [add(c.T.N, [-0.05, 0.24, 0]), add(c.T.N, [0.2, 0.32, 0]), add(c.T.N, [0.4, 0.12, 0])]]
   };
 });
 
@@ -556,8 +557,7 @@ scene("sankyo-osae", "Sankyô, immobilisation : son bras dressé, sa main tenue 
   T.armL.maxBend = 80;
   return {
     figs: [T, U], cam: { az: 170, el: 26 },
-    arrows: [(c) => [add(c.T.N, [-0.05, 0.24, 0]), add(c.T.N, [0.2, 0.32, 0]), add(c.T.N, [0.4, 0.12, 0])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.16, k: 2.0 })
+    arrows: [(c) => [add(c.T.N, [-0.05, 0.24, 0]), add(c.T.N, [0.2, 0.32, 0]), add(c.T.N, [0.4, 0.12, 0])]]
   };
 });
 
@@ -574,8 +574,7 @@ scene("kote-osae", "Kote-gaeshi, immobilisation : uke retourné sur le ventre, s
   T.armL.maxBend = 90;
   return {
     figs: [T, U], cam: { az: 200, el: 24 },
-    arrows: [(c) => [add(c.U.handR, [0.0, 0.32, 0.05]), add(c.U.handR, [0.0, 0.10, 0.0])]],
-    zoom: loupe((c) => c.U.palmR, { r: 0.15, k: 2.0 })
+    arrows: [(c) => [add(c.U.handR, [0.0, 0.32, 0.05]), add(c.U.handR, [0.0, 0.10, 0.0])]]
   };
 });
 

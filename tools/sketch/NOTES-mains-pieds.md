@@ -165,3 +165,14 @@ l'épaule droite de tori, si bien que son bras gauche y allait tout droit, à tr
 Ces défauts ne se voient pas toujours à l'œil sur une planche : `collide.js` les mesure (membre qui
 traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bras se voit partir de son
 épaule depuis le point de vue retenu.
+
+## Construction des attaques (dite par Cédric, décembre 2026 — à confirmer avec le sensei)
+
+- Katate-dori : tori sort de la ligne, un peu sur sa gauche, pour la saisie ; triangle épaule de tori –
+  saisie – épaule d'uke. But : ne pas rester en face d'une attaque directe (coup de pied).
+- Ryôte-dori : même départ ; uke prend la deuxième main un court instant après la première.
+- Morote-dori : position de départ entre ai-hanmi katate-dori et shômen ; une fois la main arrêtée,
+  uke saisit le poignet et prend le bras de l'autre main, par l'extérieur.
+- Shômen, yokomen : le bras d'uke ne part pas en arrière, le poignet n'est pas cassé : main-sabre.
+- Familles : katate-dori → katate, ryôte, morote, shômen ; ai-hanmi katate-dori → yokomen.
+- Plus de loupe sur les mains.

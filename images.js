@@ -2,22 +2,22 @@
 
 /* Fichier généré par tools/sketch/build.js — ne pas modifier à la main.
    Les dessins sont des schémas de principe faits pour l'appli (dossier img/).
-   Tori porte le hakama (hachuré), ses bras et ses mains sont grisés ; la loupe agrandit les mains ;
+   Tori porte le hakama (hachuré), ses bras et ses mains sont grisés ;
    la flèche verte donne la direction du mouvement.
    Un seul côté est montré (uke attaque à droite) : tout se travaille à gauche comme à droite. */
 
 /* identifiant du dessin -> ce qu'il montre */
 const DRAWINGS = {
-  "att-katate": "Katate-dori : garde opposée, un pied et une main devant. Ta main est ouverte, pouce en haut ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus, doigts par-dessous",
-  "att-ryote": "Ryôte-dori : uke entre en fente et saisit les deux poignets, une main sur chacun, de la même façon : paume dehors, pouce par-dessus",
-  "att-morote": "Morote-dori (katate ryôte-dori) : ton bras tendu devant, un peu vers le bas. Ses deux mains côte à côte près du poignet, comme sur un manche de sabre : d'abord celle de katate-dori, l'autre juste derrière",
-  "att-shomen": "Shômen uchi : uke avance le pied droit et frappe de haut en bas, du tranchant de la main, doigts serrés. Même pied devant ; tes deux mains montent déjà, ouvertes",
-  "att-yokomen": "Yokomen uchi : uke avance et frappe en diagonale à la tempe, du tranchant de la main. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage",
+  "att-katate": "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche, tourné vers son centre. Ton épaule, la saisie et son épaule font un triangle. Ta main est ouverte devant ton centre ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus",
+  "att-ryote": "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus",
+  "att-morote": "Morote-dori (katate ryôte-dori) : ton bras présenté devant toi comme pour un shômen. Uke, un peu à l'extérieur de ce bras, tient ton poignet de la main de katate-dori et prend ton avant-bras de l'autre main, par l'extérieur",
+  "att-shomen": "Shômen uchi : uke avance le pied droit et coupe de haut en bas, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit, doigts serrés. Tes deux mains montent déjà, ouvertes",
+  "att-yokomen": "Yokomen uchi : uke avance et coupe en diagonale vers ta tempe, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage",
   "att-tsuki": "Chûdan tsuki : uke avance en fente et frappe du poing au ventre, poing fermé, l'autre poing à la hanche",
-  "att-katate-suwari": "Katate-dori à genoux : sur les orteils, un genou et une main devant, on n'est pas de face. Même saisie que debout : sa paume sur l'extérieur de ton poignet, pouce par-dessus",
-  "att-shomen-suwari": "Shômen uchi à genoux : uke avance un genou et frappe du tranchant de la main ; tu entres du même côté, mains ouvertes levées",
-  "att-katate-hanmi": "Katate-dori, toi à genoux et uke debout : ta main offerte devant toi, ouverte, pouce en haut ; il se penche et la saisit par l'extérieur, pouce par-dessus",
-  "att-ryote-hanmi": "Ryôte-dori, toi à genoux et uke debout : il descend en fente pour saisir les deux poignets, paume dehors, pouce par-dessus ; tes mains devant toi, ouvertes",
+  "att-katate-suwari": "Katate-dori à genoux : sur les orteils, un genou et une main devant. Comme debout, tu es sorti de la ligne, un peu sur ta gauche ; ton épaule, la saisie et son épaule font un triangle",
+  "att-shomen-suwari": "Shômen uchi à genoux : uke avance un genou et coupe de haut en bas, comme avec un sabre : bras devant lui, poignet droit, doigts serrés. Tu entres du même côté, mains ouvertes levées",
+  "att-katate-hanmi": "Katate-dori, toi à genoux et uke debout : tu es sorti de la ligne, un peu sur ta gauche, ta main ouverte devant ton centre ; il se penche et la saisit par l'extérieur, pouce par-dessus",
+  "att-ryote-hanmi": "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche. Il descend en fente, saisit ta main avant, puis l'autre un court instant après",
   "att-ryote-zagi": "Ryôte-dori en seiza : face à face, genoux proches. Les mains se rejoignent à mi-distance, à hauteur du plexus ; les tiennes ouvertes, pouces en haut, les siennes par-dessus, coudes un peu ouverts",
   "ikkyo": "Ikkyô : tu restes droit, uke est cassé à hauteur de tes hanches. Ta main droite sur son poignet, posée par-dessus, contre ta hanche ; ta main gauche sur son coude, paume dessus, qui le pousse vers sa tête",
   "ikkyo-suwari": "Ikkyô à genoux : même contrôle. Ta main droite sur son poignet, posée par-dessus ; ta main gauche sur son coude ; tu avances sur les genoux",

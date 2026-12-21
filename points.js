@@ -48,23 +48,25 @@ const POINTS = {
     katate: [
       "La saisie : la paume d'uke sur l'extérieur de ton poignet, son pouce par-dessus, ses doigts par-dessous ; ta main reste ouverte, pouce en haut.",
       "Main ouverte et vivante, coude bas : ne pas tirer ni raidir le bras saisi.",
-      "Sortir de la ligne en gardant la main saisie devant ton centre.",
+      "Construction : tu sors de la ligne, un peu sur ta gauche (côté de la main donnée), la main saisie devant ton centre. Ton épaule, la saisie et son épaule font un triangle : tu n'es plus en face d'une attaque directe, un coup de pied par exemple.",
       "Uke garde une saisie franche pendant toute la technique."
     ],
     ryote: [
       "La saisie : chaque main d'uke prend le poignet d'en face, paume dehors, pouce par-dessus.",
+      "Construction : même départ que katate-dori, sorti de la ligne ; uke saisit la deuxième main un court instant après la première.",
       "Ne pas lutter contre les deux mains : une main guide, l'autre accompagne.",
       "Prendre le déséquilibre dès le contact, mains devant le centre.",
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : ses deux mains côte à côte près de ton poignet, comme sur un manche de sabre ; la première est celle de katate-dori, l'autre vient juste derrière.",
+      "La saisie : une main d'uke tient ton poignet (celle de katate-dori), l'autre prend ton avant-bras plus haut, par l'extérieur.",
+      "Construction : ton bras est présenté devant toi comme pour un shômen ; une fois sa main arrêtée, uke saisit le poignet puis le bras.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",
       "La main saisie reste devant toi, doigts ouverts."
     ],
     shomen: [
-      "Les mains : uke frappe du tranchant, doigts serrés ; tu le reçois du tranchant, main ouverte, l'autre main vers son coude.",
+      "Les mains : uke coupe comme avec un sabre, le bras monte devant lui (il ne part pas en arrière), poignet droit, doigts serrés ; tu le reçois du tranchant, main ouverte, l'autre main vers son coude.",
       "Entrer sur la frappe, ne pas l'attendre ni reculer.",
       "Sortir de la ligne de coupe et prendre le contact tôt, avant que la frappe ne retombe.",
       "Uke frappe vraiment, du centre, vers le haut de la tête."
@@ -73,7 +75,7 @@ const POINTS = {
       "Les mains : ton tranchant sur l'intérieur de son avant-bras, l'autre main ouverte vers son visage.",
       "Ne pas bloquer en opposition : entrer à l'intérieur de la frappe ou l'accompagner en s'ouvrant.",
       "Garder la deuxième main en protection, atemi possible à l'entrée.",
-      "Uke frappe en diagonale vers la tempe en avançant."
+      "Uke coupe en diagonale vers la tempe en avançant, comme avec un sabre : le bras monte devant lui, il ne part pas en arrière, poignet droit."
     ],
     tsuki: [
       "Quitter la ligne : ne jamais rester devant le poing.",

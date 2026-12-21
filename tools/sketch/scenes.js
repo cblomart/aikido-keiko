@@ -75,15 +75,16 @@ scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sort
    frapper de face. Sa main gauche prend alors le poignet, juste en dessous de la première. Les deux
    paumes sont du même côté, les bras ne se croisent pas : on tient l'avant-bras comme un manche. */
 scene("att-morote", "Morote-dori (katate ryôte-dori) : même début que katate-dori, mais uke saisit un peu plus haut sur ton avant-bras. Il se décale de la ligne, à l'extérieur de ton bras : le triangle est formé, vous n'êtes pas de face. Son autre main prend alors ton poignet, juste en dessous de la première", () => {
-  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 22 } }), "L", { len: 0.50, turn: 12 });
-  T.armL = offer(T.b(0.50, 0.10, 1.12), [-1, -0.05, 0]);
-  const U = hanmi(person("U", 0.14, 0.42, 30, { y: 0.89, lean: 10, twist: 12 }), "R", { len: 0.54, turn: 6 });
+  const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 28 } }), "L", { len: 0.50, turn: 12 });
+  /* le bras saisi pointe vers uke, qui s'est décalé à l'extérieur : la saisie se fait dans son axe */
+  T.armL = offer(T.b(0.50, 0.30, 1.12), [-0.966, -0.05, 0.259]);
+  const U = hanmi(person("U", 0.115, 0.545, 27, { y: 0.89, lean: 10 }), "R", { len: 0.54, turn: 6 });
   /* les mains viennent par-dessus, depuis l'extérieur : paume sur le dessus de l'avant-bras, doigts qui
      l'enveloppent vers l'intérieur, pouce dessous ; le poignet d'uke reste dans l'axe de son avant-bras */
-  const top = { over: [0, 1, 0.3], fingers: U.dir(0), pole: [0, -1, 0.15], slide: 30, skew: 55 };
+  const top = { over: [0, 1, 0.3], fingers: U.dir(0), pole: [0, -1, 0.15], slide: 30, skew: 62 };
   U.armR = grip("T", "wristL", "EL", 0.42, top);
   U.armL = grip("T", "wristL", "EL", 0.08, top);
-  return { figs: [T, U], cam: { az: 180, el: 38 } };
+  return { figs: [T, U], cam: { az: 210, el: 40 } };
 });
 
 /* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge

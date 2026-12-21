@@ -74,18 +74,19 @@ scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sort
    Tori tend le bras droit devant lui, un peu vers le bas, main ouverte. Uke est à l'extérieur de ce bras,
    de biais : presque perpendiculaire à tori, la poitrine tournée vers le bras, qu'il tient devant son
    ventre, coudes pliés et bas. Sa main droite est au poignet, sa main gauche juste au-dessus, vers le
-   coude : chaque main est du côté de son épaule, les bras ne se croisent pas. Les deux mains viennent par
-   le dessus-extérieur, poignets dans l'axe des avant-bras (une main se referme sur un axe parallèle à la
+   coude : chaque main est du côté de son épaule, les bras ne se croisent pas. La main du poignet vient par
+   le dessus-extérieur, celle du haut saisit par le dessous ; poignets dans l'axe des avant-bras (une main se referme sur un axe parallèle à la
    ligne de ses phalanges : ici l'avant-bras saisi est bien en travers de la paume).
    C'est le seul dessin d'attaque montré sur le bras droit de tori. */
-scene("att-morote", "Morote-dori (katate ryôte-dori) : uke est à l'extérieur de ton bras, de biais, presque perpendiculaire à toi : vous n'êtes pas de face. Il tient ton avant-bras devant son ventre, coudes bas : une main au poignet, l'autre juste au-dessus, vers le coude, toutes les deux par l'extérieur", () => {
+scene("att-morote", "Morote-dori (katate ryôte-dori) : uke est à l'extérieur de ton bras, de biais, presque perpendiculaire à toi : vous n'êtes pas de face. Il tient ton avant-bras devant son ventre, coudes bas : une main au poignet, par le dessus ; l'autre juste au-dessus, vers le coude, qui saisit par le dessous", () => {
   const T = hanmi(person("T", 1.02, 0, 180, { y: 0.94, head: { yaw: -20 } }), "R", { len: 0.46, turn: 10 });
   T.armR = offer(T.b(0.455, -0.20, 1.03), [-0.93, -0.36, 0], { pose: "open" });
   T.armL = { to: T.b(0.20, 0.24, 0.96), pole: LOW, hand: [-0.6, -0.8, 0], pose: "spread" };
   const U = hanmi(person("U", 0.37, -0.50, 205, { y: 0.87, lean: 4, head: { yaw: 112 } }), "R", { len: 0.46, turn: 85 });
   const bar = { over: [0, 1, -0.45], fingers: [0, 0, 1], pole: [0, -1, 0.35], slide: 35, skew: 25 };
   U.armR = grip("T", "wristR", "ER", 0.08, bar);
-  U.armL = grip("T", "wristR", "ER", 0.42, bar);
+  /* la main du haut saisit par le dessous : paume sous l'avant-bras, doigts qui remontent de l'autre côté */
+  U.armL = grip("T", "wristR", "ER", 0.42, { ...bar, over: [0, -1, -0.35] });
   return { figs: [T, U], cam: { az: 5, el: 24 } };
 });
 

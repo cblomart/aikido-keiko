@@ -59,7 +59,7 @@ const POINTS = {
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : uke tient ton avant-bras devant son ventre, coudes bas : une main au poignet, l'autre juste au-dessus, vers le coude. Les deux mains viennent par l'extérieur, chacune du côté de son épaule : ses bras ne se croisent pas.",
+      "La saisie : uke tient ton avant-bras devant son ventre, coudes bas : une main au poignet, par le dessus ; l'autre juste au-dessus, vers le coude, qui saisit par le dessous. Chaque main est du côté de son épaule : ses bras ne se croisent pas.",
       "Construction : uke se place de biais, à l'extérieur du bras saisi, presque perpendiculaire à toi. Le triangle est formé, on n'est pas de face : c'est ce qui le protège d'une frappe.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",

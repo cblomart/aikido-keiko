@@ -181,3 +181,4 @@ traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bra
 - Morote-dori, correction du 21/12 au soir : vu par uke, même début que katate mais saisie un peu plus
   haut ; uke se décale de la ligne (triangle), puis l'autre main prend juste en dessous de la première.
   Donc main de katate-dori plus haut sur l'avant-bras, deuxième main au poignet, uke à l'extérieur.
+- Morote-dori, suite : la saisie est longitudinale sur le bras (les bras d'uke dans l'axe de l'avant-bras saisi, mains l'une derrière l'autre), pas transversale.

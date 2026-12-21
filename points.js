@@ -59,7 +59,7 @@ const POINTS = {
       "Coudes bas, épaules relâchées."
     ],
     morote: [
-      "La saisie : même début que katate-dori, mais un peu plus haut sur l'avant-bras ; l'autre main prend ensuite juste en dessous de la première. Les deux mains du même côté, comme sur un manche.",
+      "La saisie : même début que katate-dori, mais un peu plus haut sur l'avant-bras ; l'autre main prend ensuite juste en dessous de la première. Les deux mains du même côté, l'une derrière l'autre dans la longueur de l'avant-bras, comme sur un manche de sabre : pas en travers.",
       "Construction : uke se décale de la ligne, à l'extérieur du bras saisi. Le triangle est formé, on n'est pas de face : c'est ce qui le protège d'une frappe.",
       "Saisie forte : ne rien forcer avec le bras saisi, le garder relâché, coude bas.",
       "Bouger le centre et les hanches, se placer à côté d'uke plutôt qu'en face.",

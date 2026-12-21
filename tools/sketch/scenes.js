@@ -81,14 +81,14 @@ scene("att-morote", "Morote-dori (katate ryôte-dori) : même placement que kata
   /* le bras saisi est tendu droit devant l'épaule ; celui qui saisit est sur une ligne parallèle, décalée
      vers l'extérieur de ce bras, le corps de biais (hanche et épaule droites en avant) */
   const T = hanmi(person("T", 1.08, 0, 180, { y: 0.93, head: { yaw: 18 } }), "L", { len: 0.50, turn: 12 });
-  T.armL = offer(T.b(0.50, 0.19, 1.12), [-1, -0.05, 0]);
-  const U = hanmi(person("U", 0.19, 0.56, 30, { y: 0.89, lean: 10, head: { yaw: -30 } }), "R", { len: 0.58, turn: 30 });
+  T.armL = offer(T.b(0.49, 0.33, 1.12), [-0.95, -0.05, 0.31]);
+  const U = hanmi(person("U", 0.18, 0.66, 30, { y: 0.89, lean: 10, head: { yaw: -30 } }), "R", { len: 0.58, turn: 30 });
   /* la main gauche, au poignet, est sur l'extérieur ; la droite, qui arrive plus de côté, est posée sur
      le dessus-extérieur, sinon son poignet serait cassé */
   const same = { fingers: DOWN, pole: [0, -1, 0], slide: 30, skew: 50 };
-  U.armR = grip("T", "wristL", "EL", 0.42, { ...same, over: [0, 1, 0.5] });
+  U.armR = grip("T", "wristL", "EL", 0.42, { ...same, over: [0.3, 0.8, 0.95], pole: [0, -1, -0.25], skew: 58 });
   U.armL = grip("T", "wristL", "EL", 0.08, { ...same, over: [0, 0.45, 1] });
-  return { figs: [T, U], cam: { az: 250, el: 50 } };
+  return { figs: [T, U], cam: { az: 25, el: 48 } };
 });
 
 /* Main-sabre : le bras monte devant lui et coupe, il ne part pas en arrière ; la main prolonge

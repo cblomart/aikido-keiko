@@ -182,3 +182,4 @@ traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bra
   haut ; uke se décale de la ligne (triangle), puis l'autre main prend juste en dessous de la première.
   Donc main de katate-dori plus haut sur l'avant-bras, deuxième main au poignet, uke à l'extérieur.
 - Morote-dori, suite : la saisie est longitudinale sur le bras (les bras d'uke dans l'axe de l'avant-bras saisi, mains l'une derrière l'autre), pas transversale.
+- Morote-dori, biomécanique : prise de sabre. Avant-bras saisi en biais dans la paume (45° au plus), V pouce-index dessus, mains en miroir, avant-bras d'uke en V (25° et 40° de l'axe), poignet incliné vers le petit doigt (27° au plus), pas cassé. Ne pas simplifier les doigts.

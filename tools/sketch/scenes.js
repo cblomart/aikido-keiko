@@ -27,6 +27,9 @@ const BLADE = [-0.6, 0.8, 0];         /* main ouverte, doigts vers le haut et ve
    poignet, le pouce passe par-dessus, les doigts par-dessous. */
 const outside = (side) => (c) => add(mul(c.T.C.l, side === "L" ? 1 : -1), [0, 0.45, 0]);
 const hold = (side, o = {}) => grip("T", "wrist" + side, "E" + side, o.t ?? 0.12, { over: outside(side), fingers: DOWN, pole: [-0.2, -0.4, 1], ...o });
+/* Saisie de katate-dori contrôlée au niveau du poignet d'uke : paume franchement sur l'extérieur du
+   poignet saisi, celui-ci en biais dans la main, coude bas. */
+const take = (side, o = {}) => hold(side, { over: (c) => add(mul(c.T.C.l, side === "L" ? 1 : -1), [0, 0.02, 0]), skew: 45, slide: 30, pole: [0, -1, 0.2], ...o });
 /* Main offerte : ouverte, doigts tendus vers uke, pouce vers le haut (paume vers l'intérieur). */
 const offer = (to, hand, o = {}) => ({ to, pole: LOW, hand, pose: "spread", ...o });
 
@@ -53,7 +56,7 @@ scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche
   const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.52, turn: 14 });
   T.armL = offer(T.b(0.47, 0, 1.08));
   const U = hanmi(person("U", 0, 0, 0, { y: 0.91, lean: 5, head: { yaw: -12 } }), "R", { len: 0.54, turn: 12 });
-  U.armR = hold("L", { skew: 45, slide: 30, pole: [0, -1, 0.2], over: (c) => add(c.T.C.l, [0, 0.02, 0]) });
+  U.armR = take("L");
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
@@ -62,12 +65,12 @@ scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche
 scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus", () => {
   const p = offLine(0.88, 0.31);
   const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.46, turn: 10 });
-  T.armL = offer(T.b(0.45, 0.05, 1.06), along(T, -0.15));
-  T.armR = offer(T.b(0.37, -0.15, 1.04), along(T, -0.15));
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.86, lean: 13, head: { yaw: -10, pitch: -6 } }), "R", { len: 0.66, turn: 0 });
-  U.armR = hold("L", { slide: 40 });
-  U.armL = hold("R");
-  return { figs: [T, U], cam: { az: 310, el: 36 } };
+  T.armL = offer(T.b(0.45, 0.05, 1.06));
+  T.armR = offer(T.b(0.41, -0.13, 1.04));
+  const U = hanmi(person("U", -0.07, 0.11, -12, { y: 0.88, lean: 12, twist: -6, head: { yaw: -10, pitch: -6 } }), "R", { len: 0.66, turn: 0 });
+  U.armR = take("L");
+  U.armL = take("R");
+  return { figs: [T, U], cam: { az: 190, el: 48 } };
 });
 
 /* Pose reprise d'une illustration de référence fournie par Cédric (22/12), redessinée ici à notre façon.

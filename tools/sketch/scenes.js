@@ -82,9 +82,9 @@ scene("att-morote", "Morote-dori (katate ryôte-dori) : uke est à l'extérieur 
   const T = hanmi(person("T", 1.02, 0, 180, { y: 0.94, head: { yaw: -20 } }), "R", { len: 0.46, turn: 10 });
   T.armR = offer(T.b(0.455, -0.20, 1.03), [-0.93, -0.36, 0], { pose: "open" });
   T.armL = { to: T.b(0.20, 0.24, 0.96), pole: LOW, hand: [-0.6, -0.8, 0], pose: "spread" };
-  const U = hanmi(person("U", 0.37, -0.50, 205, { y: 0.87, lean: 4, head: { yaw: 112 } }), "R", { len: 0.46, turn: 85 });
+  const U = hanmi(person("U", 0.42, -0.54, 205, { y: 0.90, lean: 5, head: { yaw: 112 } }), "R", { len: 0.40, turn: 85 });
   const bar = { over: [0, 1, -0.45], fingers: [0, 0, 1], pole: [0, -1, 0.35], slide: 35, skew: 25 };
-  U.armR = grip("T", "wristR", "ER", 0.08, bar);
+  U.armR = grip("T", "wristR", "ER", 0.08, { ...bar, skew: 45 });
   /* la main du haut saisit par le dessous : paume sous l'avant-bras, doigts qui remontent de l'autre côté */
   U.armL = grip("T", "wristR", "ER", 0.42, { ...bar, over: [0, -1, -0.35] });
   return { figs: [T, U], cam: { az: 5, el: 24 } };

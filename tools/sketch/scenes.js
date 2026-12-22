@@ -51,9 +51,9 @@ const along = (p, dy = 0) => add(p.dir(0), [0, dy, 0]);
 scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche, tourné vers son centre. Ton épaule, la saisie et son épaule font un triangle. Ta main est ouverte devant ton centre ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus", () => {
   const p = offLine(1.04, 0.34);
   const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.52, turn: 14 });
-  T.armL = offer(T.b(0.47, 0, 1.08), along(T, -0.12));
+  T.armL = offer(T.b(0.47, 0, 1.08));
   const U = hanmi(person("U", 0, 0, 0, { y: 0.91, lean: 5, head: { yaw: -12 } }), "R", { len: 0.54, turn: 12 });
-  U.armR = hold("L");
+  U.armR = hold("L", { skew: 45, slide: 30, pole: [0, -1, 0.2], over: (c) => add(c.T.C.l, [0, 0.02, 0]) });
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 

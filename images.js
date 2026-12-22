@@ -17,7 +17,7 @@ const DRAWINGS = {
   "att-katate-suwari": "Katate-dori à genoux : sur les orteils, un genou et une main devant. Comme debout, tu es sorti de la ligne, un peu sur ta gauche ; ton épaule, la saisie et son épaule font un triangle",
   "att-shomen-suwari": "Shômen uchi à genoux : uke avance un genou et coupe de haut en bas, comme avec un sabre : bras devant lui, poignet droit, doigts serrés. Tu entres du même côté, mains ouvertes levées",
   "att-katate-hanmi": "Katate-dori, toi à genoux et uke debout : tu es sorti de la ligne, un peu sur ta gauche, ta main ouverte devant ton centre ; il se penche et la saisit par l'extérieur, pouce par-dessus",
-  "att-ryote-hanmi": "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche. Il descend en fente, saisit ta main avant, puis l'autre un court instant après",
+  "att-ryote-hanmi": "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche, uke de biais. Tu présentes ta deuxième main ; il la saisit un court instant après la première",
   "att-ryote-zagi": "Ryôte-dori en seiza : face à face, genoux proches. Les mains se rejoignent à mi-distance, à hauteur du plexus ; les tiennes ouvertes, pouces en haut, les siennes par-dessus, coudes un peu ouverts",
   "ikkyo": "Ikkyô : tu restes droit, uke est cassé à hauteur de tes hanches. Ta main droite sur son poignet, posée par-dessus, contre ta hanche ; ta main gauche sur son coude, paume dessus, qui le pousse vers sa tête",
   "ikkyo-suwari": "Ikkyô à genoux : même contrôle. Ta main droite sur son poignet, posée par-dessus ; ta main gauche sur son coude ; tu avances sur les genoux",

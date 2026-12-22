@@ -142,12 +142,12 @@ scene("att-tsuki", "Chûdan tsuki : uke avance en fente et frappe du poing au ve
 /* À genoux, même construction que debout : tori est sorti de la ligne, un peu sur sa gauche.
    Réf. pour la posture : F. Pichereau, « suwari waza ai hanmi katate dori ikyo », 5,0 à 5,5 s. */
 scene("att-katate-suwari", "Katate-dori à genoux : sur les orteils, un genou et une main devant. Comme debout, tu es sorti de la ligne, un peu sur ta gauche ; ton épaule, la saisie et son épaule font un triangle", () => {
-  const p = offLine(0.98, 0.30);
+  const p = offLine(1.07, 0.30);
   const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 14 });
-  T.armL = offer(T.b(0.44, 0, 0.60), along(T, -0.2));
+  T.armL = offer(T.b(0.44, 0, 0.60));
   T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: along(T, -0.2), palm: DOWN };
   const U = kiza(person("U", 0, 0, 0, { lean: 8, head: { yaw: -12 } }), "R", { turn: 12 });
-  U.armR = hold("L", { slide: 50 });
+  U.armR = take("L");
   U.armL = { to: U.b(0.18, 0.20, 0.42), pole: LOW, hand: [1, -0.2, 0], palm: DOWN };
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
@@ -172,35 +172,35 @@ scene("att-shomen-suwari", "Shômen uchi à genoux : uke avance un genou et coup
 scene("att-katate-hanmi", "Katate-dori, toi à genoux et uke debout : tu es sorti de la ligne, un peu sur ta gauche, ta main ouverte devant ton centre ; il se penche et la saisit par l'extérieur, pouce par-dessus", () => {
   const p = offLine(0.89, 0.30);
   const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 14 });
-  T.armL = offer(T.b(0.44, 0, 0.80), along(T, 0.05));
+  T.armL = offer(T.b(0.44, 0, 0.80));
   T.armR = { to: T.b(0.16, -0.20, 0.42), pole: LOW, hand: along(T, -0.2), palm: DOWN };
   const U = hanmi(person("U", 0, 0, 0, { y: 0.90, lean: 22, head: { pitch: -14, yaw: -10 } }), "R", { len: 0.56, turn: 10 });
-  U.armR = hold("L");
+  U.armR = take("L");
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
 /* Même départ que katate-dori ; la deuxième main vient un court instant après.
    Réf. : F. Pichereau, « hanmi hantachi ryote dori shihoo nage », 5,4 s. */
-scene("att-ryote-hanmi", "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche. Il descend en fente, saisit ta main avant, puis l'autre un court instant après", () => {
-  const p = offLine(0.83, 0.27);
-  const T = kiza(person("T", p.x, p.z, p.face), "L", { turn: 10, rise: 0.25 });
-  T.armL = offer(T.b(0.44, 0.05, 0.84), along(T, 0.3));
-  T.armR = offer(T.b(0.38, -0.15, 0.82), along(T, 0.3));
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.80, lean: 26, head: { pitch: -14, yaw: -8 } }), "R", { len: 0.80, turn: 2 });
-  U.armR = hold("L");
-  U.armL = hold("R", { slide: 60 });
+scene("att-ryote-hanmi", "Ryôte-dori, toi à genoux et uke debout : même départ que katate-dori, toi un peu sorti sur ta gauche, uke de biais. Tu présentes ta deuxième main ; il la saisit un court instant après la première", () => {
+  const p = offLine(0.86, 0.30);
+  const T = kiza(person("T", p.x, p.z, p.face, { twist: 18 }), "L", { turn: 14 });
+  T.armL = offer(T.b(0.42, 0.02, 0.80));
+  T.armR = offer([0.36, 0.80, 0.03]);
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.88, lean: 26, head: { pitch: -14, yaw: -10 } }), "R", { len: 0.56, turn: 10 });
+  U.armR = take("L");
+  U.armL = take("R");
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
 /* Réf. : F. Pichereau, « seiza, ryote dori, kokyu hoo », 3,1 à 4,4 s. Ici seulement, on est vraiment de face.
    Les mains se rejoignent à mi-distance, à hauteur du plexus, bras à demi tendus. */
 scene("att-ryote-zagi", "Ryôte-dori en seiza : face à face, genoux proches. Les mains se rejoignent à mi-distance, à hauteur du plexus ; les tiennes ouvertes, pouces en haut, les siennes par-dessus, coudes un peu ouverts", () => {
-  const T = seiza(person("T", 0.96, 0, 180, { lean: 6 }));
-  T.armL = offer(T.b(0.38, 0.16, 0.60), [-1, 0.12, 0]);
-  T.armR = offer(T.b(0.38, -0.16, 0.60), [-1, 0.12, 0]);
+  const T = seiza(person("T", 0.98, 0, 180, { lean: 6 }));
+  T.armL = offer(T.b(0.38, 0.16, 0.52), [-1, 0.12, 0]);
+  T.armR = offer(T.b(0.38, -0.16, 0.52), [-1, 0.12, 0]);
   const U = seiza(person("U", 0, 0, 0, { lean: 14 }));
-  U.armR = hold("L", { pole: [-0.1, 0.3, 1] });
-  U.armL = hold("R", { pole: [-0.1, 0.3, 1] });
+  U.armR = hold("L", { skew: 45, slide: 30 });
+  U.armL = hold("R", { skew: 45, slide: 30 });
   return { figs: [T, U], cam: { az: 225, el: 30 } };
 });
 

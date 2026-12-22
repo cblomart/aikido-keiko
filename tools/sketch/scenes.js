@@ -63,14 +63,14 @@ scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche
 /* Même départ que katate-dori ; la deuxième main est saisie un court instant après la première : uke
    est plus près, penché, épaules de face. Réf. : F. Pichereau, « ryote dori ikyo », 5,2 à 5,5 s. */
 scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus", () => {
-  const p = offLine(0.88, 0.31);
+  const p = offLine(0.88, 0.44);
   const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.46, turn: 10 });
-  T.armL = offer(T.b(0.45, 0.05, 1.06));
-  T.armR = offer(T.b(0.41, -0.13, 1.04));
-  const U = hanmi(person("U", -0.07, 0.11, -12, { y: 0.88, lean: 12, twist: -6, head: { yaw: -10, pitch: -6 } }), "R", { len: 0.66, turn: 0 });
+  T.armL = offer(T.b(0.40, 0.08, 1.06));
+  T.armR = offer(T.b(0.39, -0.22, 1.04));
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.87, lean: 14, head: { yaw: -16, pitch: -6 } }), "R", { len: 0.62, turn: -18 });
   U.armR = take("L");
   U.armL = take("R");
-  return { figs: [T, U], cam: { az: 190, el: 48 } };
+  return { figs: [T, U], cam: { az: 325, el: 42 } };
 });
 
 /* Pose reprise d'une illustration de référence fournie par Cédric (22/12), redessinée ici à notre façon.

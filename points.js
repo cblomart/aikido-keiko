@@ -53,7 +53,7 @@ const POINTS = {
     ],
     ryote: [
       "La saisie : chaque main d'uke prend le poignet d'en face, paume dehors, pouce par-dessus.",
-      "Construction : même départ que katate-dori, sorti de la ligne ; uke saisit la deuxième main un court instant après la première.",
+      "Construction : même départ que katate-dori, sorti de la ligne, uke de biais. Tu présentes ta deuxième main ; uke la saisit un court instant après la première, sans changer de garde.",
       "Ne pas lutter contre les deux mains : une main guide, l'autre accompagne.",
       "Prendre le déséquilibre dès le contact, mains devant le centre.",
       "Coudes bas, épaules relâchées."

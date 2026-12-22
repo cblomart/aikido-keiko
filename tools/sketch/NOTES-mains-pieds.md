@@ -188,3 +188,4 @@ traverse un corps, épaule hors amplitude) et `audit.js` vérifie que chaque bra
 - Morote-dori, réponse de Cédric du 22/12 : « tori » = celui qui est saisi ; chez celui qui saisit, c'est la main GAUCHE qui est en haut (près du coude), la droite au poignet (pour un bras gauche saisi).
 - Morote-dori, 22/12 : pose reprise d'une illustration de référence fournie par Cédric (non reproduite ici) : bras DROIT de tori tendu, uke à l'extérieur, presque perpendiculaire, tenant l'avant-bras devant son ventre, main droite au poignet, main gauche vers le coude.
 - Morote-dori : la main du haut (vers le coude) saisit par le DESSOUS, celle du poignet par le dessus.
+- Ryôte-dori (22/12) : c'est le dessin de katate-dori + la deuxième saisie ; c'est TORI qui présente la deuxième main (réponse de Cédric), uke ne change pas de garde. Katate-dori validé tel quel.

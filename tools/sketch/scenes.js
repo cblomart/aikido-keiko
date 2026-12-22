@@ -60,17 +60,19 @@ scene("att-katate", "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche
   return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
-/* Même départ que katate-dori ; la deuxième main est saisie un court instant après la première : uke
-   est plus près, penché, épaules de face. Réf. : F. Pichereau, « ryote dori ikyo », 5,2 à 5,5 s. */
-scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus", () => {
-  const p = offLine(0.88, 0.44);
-  const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93 }), "L", { len: 0.46, turn: 10 });
-  T.armL = offer(T.b(0.40, 0.08, 1.06));
-  T.armR = offer(T.b(0.39, -0.22, 1.04));
-  const U = hanmi(person("U", 0, 0, 0, { y: 0.87, lean: 14, head: { yaw: -16, pitch: -6 } }), "R", { len: 0.62, turn: -18 });
+/* C'est le dessin de katate-dori (mêmes placements, uke de biais, tori sorti de la ligne), auquel on
+   ajoute la deuxième saisie : tori présente sa deuxième main, en avançant l'épaule droite, et uke la
+   prend de sa main arrière sans changer de garde. Mesuré : si personne ne présente rien, la main arrière
+   d'uke n'atteint pas la main arrière de tori (il manque 5 cm de chaque côté). */
+scene("att-ryote", "Ryôte-dori : même départ que katate-dori, toi sorti de la ligne, uke de biais. Tu présentes ta deuxième main en avançant l'épaule ; uke la saisit un court instant après la première, sans changer de garde", () => {
+  const p = offLine(0.90, 0.34);
+  const T = hanmi(person("T", p.x, p.z, p.face, { y: 0.93, lean: 5, twist: 20 }), "L", { len: 0.52, turn: 14 });
+  T.armL = offer(T.b(0.42, 0.02, 1.08));
+  T.armR = offer([0.485, 1.03, 0.08]);
+  const U = hanmi(person("U", 0, 0, 0, { y: 0.90, lean: 12, head: { yaw: -12 } }), "R", { len: 0.54, turn: 12 });
   U.armR = take("L");
   U.armL = take("R");
-  return { figs: [T, U], cam: { az: 325, el: 42 } };
+  return { figs: [T, U], cam: { az: 310, el: 36 } };
 });
 
 /* Pose reprise d'une illustration de référence fournie par Cédric (22/12), redessinée ici à notre façon.

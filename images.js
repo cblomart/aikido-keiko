@@ -9,7 +9,7 @@
 /* identifiant du dessin -> ce qu'il montre */
 const DRAWINGS = {
   "att-katate": "Katate-dori : tu es sorti de la ligne, un peu sur ta gauche, tourné vers son centre. Ton épaule, la saisie et son épaule font un triangle. Ta main est ouverte devant ton centre ; la sienne se pose sur l'extérieur de ton poignet, pouce par-dessus",
-  "att-ryote": "Ryôte-dori : même départ que katate-dori, toi un peu sorti sur ta gauche. Uke saisit ta main avant, puis l'autre un court instant après : une main sur chaque poignet, paume dehors, pouce par-dessus",
+  "att-ryote": "Ryôte-dori : même départ que katate-dori, toi sorti de la ligne, uke de biais. Tu présentes ta deuxième main en avançant l'épaule ; uke la saisit un court instant après la première, sans changer de garde",
   "att-morote": "Morote-dori (katate ryôte-dori) : uke est à l'extérieur de ton bras, de biais, presque perpendiculaire à toi : vous n'êtes pas de face. Il tient ton avant-bras devant son ventre, coudes bas : une main au poignet, par le dessus ; l'autre juste au-dessus, vers le coude, qui saisit par le dessous",
   "att-shomen": "Shômen uchi : uke avance le pied droit et coupe de haut en bas, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit, doigts serrés. Tes deux mains montent déjà, ouvertes",
   "att-yokomen": "Yokomen uchi : uke avance et coupe en diagonale vers ta tempe, comme avec un sabre. Son bras monte devant lui, il ne part pas en arrière ; la main prolonge l'avant-bras, poignet droit. Le tranchant de ta main avant monte à la rencontre de son avant-bras, l'autre main va vers son visage",
